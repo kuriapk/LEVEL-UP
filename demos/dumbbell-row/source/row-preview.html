@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Тяга гантелей в наклоне · Level Up</title>
+  <style>
+    :root { color-scheme: dark; font-family: system-ui, sans-serif; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #191817; color: #fff3e8; }
+    main { width: min(1130px, 100%); padding: clamp(18px, 5vw, 60px); margin: auto; }
+    .brand { color: #ffa86e; font-weight: 750; }
+    h1 { font-size: clamp(1.6rem, 4vw, 2.65rem); margin: .22em 0 .65em; letter-spacing: -.035em; }
+    .layout { display: grid; grid-template-columns: minmax(0, 2.3fr) minmax(235px, 1fr); gap: 23px; }
+    canvas { display: block; width: 100%; height: auto; border-radius: 17px; background: #efe0c9; }
+    .controls { display: grid; gap: 16px; align-content: start; min-width: 0; }
+    button { font: inherit; text-align: left; color: inherit; border: 1px solid #54483f; border-radius: 10px; padding: 10px 13px; cursor: pointer; background: #25211e; }
+    button:hover { border-color: #ffa86e; }
+    button[aria-pressed="true"] { border-color: #ffa86e; background: #3f291f; }
+    button:focus-visible, a:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+    #play { background: #ffa86e; color: #21130d; font-weight: 720; text-align: center; }
+    .phases { display: grid; gap: 7px; }
+    .phases h2 { margin: 0 0 3px; font-size: 1rem; }
+    #cue { color: #e3cab9; margin: 0; line-height: 1.5; }
+    a { color: #ffa86e; width: fit-content; }
+    @media (max-width: 700px) { .layout { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <main>
+    <span class="brand">Level Up</span>
+    <h1>Тяга гантелей в наклоне</h1>
+    <div class="layout">
+      <canvas id="stage" width="540" height="338" role="img" aria-label="Герой Level Up выполняет тягу двух гантелей в наклоне"></canvas>
+      <section class="controls" aria-label="Управление анимацией">
+        <button type="button" id="play">Воспроизвести</button>
+        <div class="phases">
+          <h2>Фазы движения</h2>
+          <button type="button" aria-pressed="true" data-frame="0">Исходное положение</button>
+          <button type="button" aria-pressed="false" data-frame="__MIDDLE__">Середина подъёма</button>
+          <button type="button" aria-pressed="false" data-frame="__TOP__">Верхняя точка</button>
+        </div>
+        <p id="cue" aria-live="polite"></p>
+        <a href="data:image/gif;base64,__GIF__" download="level-up-dumbbell-row.gif">Скачать GIF</a>
+      </section>
+    </div>
+  </main>
+  <script>
+    const canvas = document.querySelector('#stage');
+    const ctx = canvas.getContext('2d');
+    const play = document.querySelector('#play');
+    const cue = document.querySelector('#cue');
+    const phases = [...document.querySelectorAll('[data-frame]')];
+    const cues = [
+      'Наклон начинается в тазобедренных суставах. Гантели свободно висят под плечами.',
+      'Веди локти назад вдоль корпуса. Сохраняй наклон спины.',
+      'Локти рядом с корпусом. Плавно опусти гантели до исходного положения.'
+    ];
+    const atlas = new Image();
+    let frame = 0;
+    let start = 0;
+    let animation = null;
+    let ready = false;
+    function draw(index) {
+      frame = index;
+      const x = (index % __COLS__) * canvas.width;
+      const y = Math.floor(index / __COLS__) * canvas.height;
+      ctx.drawImage(atlas, x, y, canvas.width, canvas.height, 0, 0, canvas.width, canvas.height);
+    }
+    function stop() {
+      if (animation !== null) cancelAnimationFrame(animation);
+      animation = null;
+      play.textContent = frame === 0 ? 'Воспроизвести' : 'Продолжить';
+    }
+    function selectPhase(index) {
+      stop();
+      if (ready) draw(Number(phases[index].dataset.frame));
+      play.textContent = index === 0 ? 'Воспроизвести' : 'Продолжить';
+      phases.forEach((button, position) => button.setAttribute('aria-pressed', String(position === index)));
+      cue.textContent = cues[index];
+    }
+    function tick(now) {
+      const index = Math.floor((now - start) / __FRAME_MS__) % __COUNT__;
+      if (index !== frame) draw(index);
+      animation = requestAnimationFrame(tick);
+    }
+    play.addEventListener('click', () => {
+      if (!ready) return;
+      if (animation !== null) { stop(); return; }
+      phases.forEach(button => button.setAttribute('aria-pressed', 'false'));
+      cue.textContent = 'Веди локти назад вдоль корпуса и плавно возвращай гантели вниз.';
+      start = performance.now() - frame * __FRAME_MS__;
+      animation = requestAnimationFrame(tick);
+      play.textContent = 'Пауза';
+    });
+    phases.forEach((button, index) => button.addEventListener('click', () => selectPhase(index)));
+    atlas.addEventListener('load', () => { ready = true; selectPhase(0); });
+    atlas.addEventListener('error', () => {
+      play.disabled = true;
+      phases.forEach(button => { button.disabled = true; });
+      cue.textContent = 'Предпросмотр не загрузился. Можно открыть GIF.';
+    });
+    atlas.src = 'data:image/webp;base64,__ATLAS__';
+  </script>
+</body>
+</html>

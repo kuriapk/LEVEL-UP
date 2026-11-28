@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#19291f">
+  <meta name="description" content="Level Up — игра о повседневной жизни студента и маленьких привычках.">
+  <title>Level Up</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script src="clock.js" defer></script>
+  <script src="dinner-data.js" defer></script>
+  <script src="dish-photos.js" defer></script>
+  <script src="dinner.js" defer></script>
+  <script src="cooking.js" defer></script>
+  <script src="dinner-progress.js" defer></script>
+  <script src="saved-recipes.js" defer></script>
+  <script src="workout-data.js" defer></script>
+  <script src="workouts.js" defer></script>
+  <script src="workout-session.js" defer></script>
+  <script src="progress.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="shell header">
+    <a class="brand" href="#" aria-label="Level Up, приветствие">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span>Level<span class="brand-up">Up</span></span>
+    </a>
+    <div id="app-clock" class="app-clock" hidden>
+      <time id="clock-time" aria-label="Время устройства"></time>
+    </div>
+  </header>
+
+  <main class="layout">
+    <section id="welcome" aria-labelledby="welcome-title">
+      <div class="welcome-copy">
+        <h1 id="welcome-title" tabindex="-1">Привет! Это Level Up<span class="period">.</span></h1>
+        <p>Игра о студенческой жизни и маленьких привычках. Начни с одного шага и двигайся в своём темпе.</p>
+      </div>
+      <a class="primary" href="#start">Начать <span aria-hidden="true">→</span></a>
+    </section>
+  </main>
+  <main id="picker" class="shell character-picker" hidden>
+    <h1 id="picker-title" tabindex="-1">Выбери персонажа<span class="period">.</span></h1>
+    <form id="character-form">
+      <div class="character-name">
+        <label for="hero-name">Имя персонажа <span>· необязательно</span></label>
+        <input id="hero-name" name="heroName" maxlength="24" placeholder="Например, Саша" autocomplete="off">
+      </div>
+      <div id="portraits" class="portrait-grid" role="radiogroup" aria-labelledby="picker-title"></div>
+      <div class="picker-actions">
+        <a class="back" href="#">← К приветствию</a>
+        <button class="primary" type="submit" disabled>Выбрать <span aria-hidden="true">→</span></button>
+      </div>
+    </form>
+  </main>
+
+  <main id="character" class="shell today" hidden>
+    <h1 id="character-title" tabindex="-1">Сегодня<span class="period">.</span></h1>
+    <div class="today-card">
+      <figure class="today-hero">
+        <div id="chosen-portrait" class="portrait" role="img"></div>
+        <figcaption id="chosen-name" hidden></figcaption>
+      </figure>
+      <div class="today-plan">
+        <p class="today-reply" id="meal-reply">После пар? Давай подберём ужин</p>
+        <a class="primary" href="#dinner"><span id="meal-link-text">Подобрать ужин</span> <span aria-hidden="true">→</span></a>
+        <div class="today-shortcuts">
+          <a id="evening-meal-link" class="back" href="#dinner/evening" hidden>Подобрать ужин <span aria-hidden="true">→</span></a>
+          <a class="back" href="#saved">Проверенные <span aria-hidden="true">→</span></a>
+          <a class="back" href="#workouts">Тренировки <span aria-hidden="true">→</span></a>
+          <a class="back" href="#progress">Мой прогресс <span aria-hidden="true">→</span></a>
+        </div>
+      </div>
+    </div>
+    <a class="back" href="#start">Сменить персонажа</a>
+  </main>
+
+  <main id="progress" class="shell today" hidden>
+    <h1 id="progress-title" tabindex="-1">Мой прогресс<span class="period">.</span></h1>
+    <div class="today-card">
+      <figure class="today-hero">
+        <div id="progress-portrait" class="portrait" role="img"></div>
+        <figcaption id="progress-name" hidden></figcaption>
+      </figure>
+      <dl class="recipe-facts">
+        <div><dt>Опыт</dt><dd id="progress-xp"></dd></div>
+        <div><dt>Приготовил</dt><dd id="progress-cooked"></dd></div>
+        <div><dt>Потренировался</dt><dd id="progress-trained"></dd></div>
+      </dl>
+    </div>
+    <section class="dinner-card progress-history" aria-labelledby="progress-history-title">
+      <h2 id="progress-history-title">Недавние действия</h2>
+      <div id="progress-entries"></div>
+      <div id="progress-empty" hidden>
+        <p>Здесь появятся твои готовки и тренировки.</p>
+        <a class="primary" href="#dinner">Подобрать ужин</a>
+      </div>
+    </section>
+    <details class="dinner-card progress-history">
+      <summary>Перенос сохранения</summary>
+      <label for="progress-transfer">Код сохранения</label>
+      <textarea id="progress-transfer" rows="4" spellcheck="false"></textarea>
+      <div class="workout-actions">
+        <button type="button" id="progress-export" class="back">Показать код</button>
+        <button type="button" id="progress-import" class="back">Загрузить код</button>
+      </div>
+      <p id="progress-message" role="status"></p>
+    </details>
+    <a class="back" href="#character">← На «Сегодня»</a>
+  </main>
+
+  <main id="workouts" class="shell character-picker" hidden>
+    <h1 id="workouts-title" tabindex="-1">Тренировки<span class="period">.</span></h1>
+    <form id="workout-form">
+      <div class="dinner-card">
+        <label class="dinner-field" for="workout-minutes">Сколько времени есть?
+          <span>· в минутах</span>
+          <input id="workout-minutes" name="minutes" type="number" min="1" max="1440" step="1" value="20" required>
+        </label>
+        <fieldset>
+          <legend>Где будешь заниматься?</legend>
+          <div id="workout-places" class="dinner-options"></div>
+        </fieldset>
+        <fieldset>
+          <legend>Какой инвентарь доступен?</legend>
+          <div id="workout-gear" class="dinner-options"></div>
+        </fieldset>
+      </div>
+      <div class="picker-actions">
+        <a class="back" href="#character">← На «Сегодня»</a>
+        <button class="primary" type="submit">Подобрать тренировку <span aria-hidden="true">→</span></button>
+      </div>
+    </form>
+    <section id="workout-result" aria-labelledby="workout-result-title" hidden>
+      <article class="dinner-card dinner-result-card">
+        <h2 id="workout-result-title" tabindex="-1"></h2>
+        <p id="workout-saved-tag" class="workout-saved-tag" hidden>Сохранённая тренировка</p>
+        <dl id="workout-facts" class="recipe-facts workout-facts" hidden>
+          <div><dt>Время</dt><dd id="workout-result-time"></dd></div>
+          <div><dt>Место</dt><dd id="workout-result-place"></dd></div>
+          <div><dt>Инвентарь</dt><dd id="workout-result-gear"></dd></div>
+          <div><dt>Уровень</dt><dd id="workout-result-level"></dd></div>
+        </dl>
+        <p id="workout-result-note"></p>
+        <div id="workout-result-actions" class="workout-actions" hidden>
+          <button id="workout-open" type="button" class="primary" hidden>Открыть план</button>
+          <a id="workout-alternative" class="back" hidden>Другой вариант →</a>
+        </div>
+      </article>
+      <div id="workout-saved-offer" class="dinner-card workout-saved-offer" hidden>
+        <p id="workout-saved-name"></p>
+        <button id="workout-repeat" type="button" class="primary">Повторить</button>
+      </div>
+      <a class="back" href="#workouts">← Изменить условия</a>
+    </section>
+  </main>
+
+  <main id="workout-session" class="shell character-picker" hidden>
+    <h1 id="workout-session-title" tabindex="-1"></h1>
+    <article class="dinner-card workout-plan">
+      <dl class="recipe-facts workout-facts">
+        <div><dt>Время</dt><dd id="workout-plan-time"></dd></div>
+        <div><dt>Место</dt><dd id="workout-plan-place"></dd></div>
+        <div><dt>Инвентарь</dt><dd id="workout-plan-gear"></dd></div>
+        <div><dt>Уровень</dt><dd id="workout-plan-level"></dd></div>
+      </dl>
+      <section aria-labelledby="workout-sequence-title">
+        <h2 id="workout-sequence-title">План тренировки</h2>
+        <p id="workout-warmup"></p>
+        <p id="workout-interval"></p>
+        <ol id="workout-exercises"></ol>
+        <p>В конце — минута спокойной ходьбы.</p>
+      </section>
+      <section class="workout-current" aria-labelledby="workout-exercise-title">
+        <h2 id="workout-exercise-title" tabindex="-1"></h2>
+        <p id="workout-exercise-cue"></p>
+        <p id="workout-exercise-requirements" hidden></p>
+        <nav class="workout-actions" aria-label="Упражнения">
+          <a class="back" id="workout-previous" hidden>← Предыдущее упражнение</a>
+          <a class="primary" id="workout-next" hidden>Следующее упражнение →</a>
+        </nav>
+      </section>
+      <div class="workout-actions">
+        <button id="workout-complete" class="primary" type="button">Завершил тренировку</button>
+        <button id="workout-save" class="back" type="button">Сохранить тренировку</button>
+        <span id="workout-plan-saved" role="status" tabindex="-1" hidden>✓ Тренировка сохранена</span>
+      </div>
+      <p id="workout-completed" role="status" tabindex="-1" hidden></p>
+      <p id="workout-save-error" role="alert" hidden></p>
+    </article>
+    <a id="workout-back" class="back" href="#workouts">← К тренировкам</a>
+  </main>
+
+  <dialog id="workout-confirm" class="dinner-confirm" aria-labelledby="workout-confirm-title">
+    <form id="workout-confirm-form">
+      <h2 id="workout-confirm-title">Тренировка завершена?</h2>
+      <p>Подтверди, если уже закончил занятие.</p>
+      <p id="workout-confirm-error" role="alert" hidden></p>
+      <div class="dinner-confirm-actions">
+        <button id="workout-confirm-cancel" class="back" type="button" autofocus>Вернуться к плану</button>
+        <button class="primary" type="submit">Да, завершил</button>
+      </div>
+    </form>
+  </dialog>
+
+  <main id="dinner" class="shell character-picker" hidden>
+    <h1 id="dinner-title" tabindex="-1"><span id="meal-title-text">Подобрать ужин</span><span class="period">.</span></h1>
+    <form id="dinner-form">
+      <div class="dinner-card">
+        <fieldset>
+          <legend>Сколько времени есть?</legend>
+          <div class="dinner-options" aria-label="Выбрать время">
+            <button type="button" data-minutes="10" aria-pressed="false">10 минут</button>
+            <button type="button" data-minutes="20" aria-pressed="true">20 минут</button>
+            <button type="button" data-minutes="30" aria-pressed="false">30 минут</button>
+          </div>
+          <label class="dinner-field" for="dinner-minutes">Время в минутах
+            <input id="dinner-minutes" name="minutes" type="number" min="1" max="1440" step="1" value="20" required>
+          </label>
+        </fieldset>
+        <label class="dinner-field" for="dinner-pantry">Какие продукты есть дома? <span>· необязательно</span>
+          <input id="dinner-pantry" name="pantry" type="text" placeholder="Гречка, овощи, масло" autocomplete="off" aria-describedby="dinner-pantry-hint">
+        </label>
+        <p class="pantry-hint" id="dinner-pantry-hint">Перечисли продукты через запятую. Сначала покажем блюда, для которых всё есть или меньше всего не хватает.</p>
+        <fieldset>
+          <legend>Какая техника доступна?</legend>
+          <div id="dinner-tools" class="dinner-options">
+            <label><input type="checkbox" name="noHeat" checked> Без нагрева</label>
+          </div>
+        </fieldset>
+        <label class="dinner-field" for="dinner-budget">Бюджет на порцию, ₽ <span>· необязательно</span>
+          <input id="dinner-budget" name="budget" type="text" inputmode="decimal" placeholder="Например, 100">
+        </label>
+      </div>
+      <div class="picker-actions">
+        <a class="back" href="#character">← На «Сегодня»</a>
+        <button class="primary" type="submit">Найти блюдо <span aria-hidden="true">→</span></button>
+      </div>
+    </form>
+  </main>
+
+  <main id="dinner-result" class="shell dish-gallery" hidden>
+    <h1 id="dinner-result-title" class="sr-only" tabindex="-1">Результат подбора</h1>
+    <div class="gallery-actions">
+      <a class="back gallery-menu" href="#character">← В меню</a>
+      <a class="back gallery-menu" data-dinner-conditions href="#dinner">Изменить условия</a>
+    </div>
+    <div id="dish-grid"></div>
+    <nav id="dish-pages" class="dish-pages" aria-label="Страницы поиска">
+      <a id="previous-page" class="back" href="#dinner-result">← Назад</a>
+      <a id="next-page" class="primary" href="#dinner-result">Вперёд →</a>
+    </nav>
+    <article id="empty-results" class="dinner-card dinner-result-card" hidden>
+      <h2>Подходящих блюд нет</h2>
+      <div id="match-suggestion"></div>
+    </article>
+  </main>
+
+  <main id="saved" class="shell character-picker" hidden>
+    <h1 id="saved-title" tabindex="-1">Проверенные<span class="period">.</span></h1>
+    <div id="saved-empty" class="dinner-card saved-empty" hidden>
+      <p>Здесь будут блюда, которые ты сохранишь после готовки</p>
+      <a class="primary" href="#dinner">Подобрать ужин <span aria-hidden="true">→</span></a>
+    </div>
+    <ul id="saved-list" class="saved-list" role="list" hidden></ul>
+    <p id="saved-status" class="sr-only" role="status"></p>
+    <p id="saved-error" class="saved-error" role="alert" hidden></p>
+    <a class="back" href="#character">← На «Сегодня»</a>
+    <template id="saved-card">
+      <li class="dinner-card saved-card">
+        <h2></h2>
+        <p></p>
+        <div class="saved-card-actions">
+          <button type="button" class="primary" data-saved-repeat>Повторить <span aria-hidden="true">→</span></button>
+          <button type="button" class="back" data-saved-remove>Убрать из списка</button>
+        </div>
+      </li>
+    </template>
+  </main>
+
+  <main id="recipe" class="shell character-picker" hidden>
+    <h1 id="recipe-title" tabindex="-1"></h1>
+    <div id="recipe-unavailable" class="dinner-card saved-empty" hidden>
+      <p>Не удалось открыть рецепт. Выбери другое блюдо.</p>
+      <a id="recipe-unavailable-back" class="primary">К блюдам</a>
+    </div>
+    <article id="recipe-detail" class="dinner-card recipe-detail">
+      <dl class="recipe-facts">
+        <div><dt>Полное время</dt><dd id="recipe-time"></dd></div>
+        <div><dt>Цена порции · ориентир</dt><dd id="recipe-price"></dd></div>
+        <div><dt>Техника</dt><dd id="recipe-tools"></dd></div>
+      </dl>
+      <p id="recipe-pantry" class="recipe-pantry" hidden></p>
+      <section class="recipe-nutrition">
+        <h2>КБЖУ на порцию</h2>
+        <dl>
+          <div><dt>Энергия</dt><dd id="recipe-kcal"></dd></div>
+          <div><dt>Белки</dt><dd id="recipe-protein"></dd></div>
+          <div><dt>Жиры</dt><dd id="recipe-fat"></dd></div>
+          <div><dt>Углеводы</dt><dd id="recipe-carbs"></dd></div>
+        </dl>
+        <p>Оценка по составу ингредиентов. Значения зависят от продуктов и приготовления. <a href="https://health-diet.ru/table_calorie/" target="_blank" rel="noopener noreferrer">Данные Health-Diet.ru</a></p>
+      </section>
+      <section><h2 id="recipe-ingredients-title"></h2><ul id="recipe-ingredients"></ul></section>
+      <section>
+        <h2>Как приготовить</h2>
+        <p class="step-estimates">Время шагов примерное. Некоторые действия можно выполнять одновременно.</p>
+        <ol id="recipe-steps"></ol>
+      </section>
+      <p id="recipe-temperature" hidden></p>
+      <a id="recipe-cook" class="primary">Приготовить <span aria-hidden="true">→</span></a>
+      <button id="recipe-mark-ready" type="button" class="back dinner-mark-ready" data-dinner-complete>Приготовил</button>
+      <div class="recipe-sources">
+        <a id="recipe-source" target="_blank" rel="noopener noreferrer" hidden>Источник рецепта</a>
+        <a id="photo-source" target="_blank" rel="noopener noreferrer" hidden>Источник фото</a>
+      </div>
+    </article>
+    <article id="cooking-guide" class="dinner-card cooking-guide" hidden>
+      <div class="cooking-step">
+        <h2 id="cooking-step-title" tabindex="-1"></h2>
+        <p id="cooking-step-instruction"></p>
+        <p id="cooking-temperature" hidden></p>
+      </div>
+      <div class="cooking-media">
+        <div id="cooking-animation" class="cooking-animation" aria-hidden="true"></div>
+        <button id="cooking-motion" class="back" type="button">Пауза анимации</button>
+      </div>
+      <details>
+        <summary>Ингредиенты</summary>
+        <ul id="cooking-ingredients"></ul>
+      </details>
+      <nav class="cooking-nav" aria-label="Шаги приготовления">
+        <a id="cooking-previous" class="back">← Назад</a>
+        <a id="cooking-next" class="primary">Следующий шаг →</a>
+        <button id="cooking-mark-ready" type="button" class="primary dinner-mark-ready" data-dinner-complete hidden>Приготовил</button>
+      </nav>
+    </article>
+    <a id="cooking-recipe" class="back" hidden>← К рецепту</a>
+    <a id="recipe-back" class="back" href="#dinner-result">← К блюдам</a>
+  </main>
+
+  <main id="dinner-ready" class="shell today" hidden>
+    <h1 id="dinner-ready-title" tabindex="-1">Ужин готов<span class="period">!</span></h1>
+    <div class="today-card dinner-ready-card">
+      <figure class="today-hero">
+        <div id="dinner-ready-portrait" class="portrait" role="img"></div>
+        <figcaption id="dinner-ready-name" hidden></figcaption>
+      </figure>
+      <div>
+        <h2 id="dinner-ready-dish"></h2>
+        <p id="dinner-ready-reaction"></p>
+        <p id="dinner-ready-xp" class="dinner-ready-xp"></p>
+        <p id="dinner-ready-total"></p>
+        <div class="dinner-ready-actions">
+          <button id="dinner-ready-save" class="primary" type="button">Сохранить в проверенные</button>
+          <span id="dinner-ready-saved" role="status" hidden>✓ В проверенных</span>
+          <button id="dinner-ready-repeat" class="back" type="button" hidden>Повторить</button>
+        </div>
+        <p id="dinner-ready-error" role="alert" hidden></p>
+      </div>
+    </div>
+    <a class="back" href="#character">← На «Сегодня»</a>
+  </main>
+
+  <dialog id="dinner-confirm" class="dinner-confirm" aria-labelledby="dinner-confirm-title">
+    <form id="dinner-confirm-form">
+      <h2 id="dinner-confirm-title">Блюдо уже готово?</h2>
+      <p>Подтверди, если ты уже приготовил это блюдо.</p>
+      <p id="dinner-confirm-error" role="alert" hidden></p>
+      <div class="dinner-confirm-actions">
+        <button id="dinner-confirm-cancel" class="back" type="button" autofocus>Продолжить готовить</button>
+        <button class="primary" type="submit">Да, блюдо готово</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
