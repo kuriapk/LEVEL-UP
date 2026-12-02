@@ -25,7 +25,7 @@ for (const action of [workoutOpen, workoutRepeat]) {
     location.hash = workoutSessionHref({
       plan: { id: action.dataset.plan },
       place: submittedWorkout.place,
-      id: `workout-${crypto.randomUUID()}`,
+      id: `workout-${newActivityId()}`,
     });
   });
 }
@@ -69,6 +69,7 @@ function renderWorkoutSession(session, progress) {
   const exercise = exercises[index];
   exerciseTitle.textContent = `${index + 1} из ${exercises.length} · ${exercise.title}`;
   document.querySelector("#workout-exercise-cue").textContent = exercise.cue;
+  showExerciseClip(exercise, selected.portrait);
   const requirements = document.querySelector("#workout-exercise-requirements");
   requirements.textContent = exercise.requirements || "";
   requirements.hidden = !exercise.requirements;
@@ -78,6 +79,8 @@ function renderWorkoutSession(session, progress) {
   const next = document.querySelector("#workout-next");
   next.hidden = index === exercises.length - 1;
   next.href = workoutSessionHref(session, index + 1);
+  renderContextTip("workout-context-tip", index === 0 ? "workoutStart" : index === 1 ? "workoutRest" : null,
+    next.hidden ? "workout-exercise-title" : "workout-next");
   document.querySelector("#workout-back").href = submittedWorkout ? `#workouts/${plan.id}` : "#workouts";
 
   showWorkoutStatus(session, progress);

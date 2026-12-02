@@ -1,0 +1,93 @@
+body[data-screen="character"]::before { display: none; }
+#character { width: min(1190px, calc(100% - 64px)); padding-top: 24px; }
+.room-heading { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
+.room-heading h1 { margin: 0; font-size: clamp(40px, 5vw, 64px); }
+.room-heading time { color: #d3ddc8; font-size: 15px; }
+.room-heading time::first-letter { text-transform: uppercase; }
+.room-layout { display: grid; grid-template-columns: minmax(0, 1.95fr) minmax(280px, 1fr); align-items: start; gap: 18px; }
+.room-view, .room-agenda { border: 1px solid #6c8069; border-radius: 20px; background: #22372a; }
+.room-scene { position: relative; isolation: isolate; container-type: inline-size; border-radius: 19px 19px 0 0; }
+.room-illustration { display: block; width: 100%; height: auto; border-radius: inherit; }
+.room-label {
+  position: absolute;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 5px 12px;
+  border: 1px solid #fff3cc;
+  border-radius: 100px;
+  background: #253b2d;
+  box-shadow: 0 2px 6px #281c1280;
+  color: #fff6db;
+  font-size: clamp(12px, 1.2vw, 15px);
+  font-weight: 720;
+  line-height: 1.25;
+  text-decoration: none;
+  white-space: nowrap;
+  transform: translate(-50%, -50%);
+}
+.room-label::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  margin-right: 7px;
+  border-radius: 50%;
+  background: #edcc83;
+}
+.room-label:hover { background: #38553e; }
+.room-label::after { content: ""; position: absolute; inset: -9cqw -3px -6px; }
+.room-kitchen { left: 19%; top: 78%; }
+.room-calendar { left: 87%; top: 31%; }
+.room-mat { left: 79%; top: 88%; }
+.room-pet {
+  position: absolute;
+  left: 54.5%;
+  bottom: 40.3%;
+  display: grid;
+  place-items: end center;
+  width: 12%;
+  min-width: 46px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  transform: translateX(-50%);
+  cursor: pointer;
+}
+.room-pet .companion-avatar { width: 100%; height: auto; filter: drop-shadow(0 3px 2px #3324166b); }
+.room-pet:hover { filter: brightness(1.13); }
+.room-scene :focus-visible { outline: 3px solid white; outline-offset: 3px; box-shadow: 0 0 0 6px #1e3526; }
+.room-view .daily-companion { display: flex; gap: 12px; justify-content: space-between; padding: 12px 18px; border: 0; border-top: 1px solid #6c8069; border-radius: 0 0 19px 19px; }
+.room-view .daily-tip { max-width: none; margin-inline: 0; }
+.room-view .companion-next { flex: none; }
+.room-agenda { display: grid; gap: 18px; padding: clamp(16px, 2.2vw, 28px); }
+.room-agenda .today-hero { display: grid; grid-template-columns: 55px minmax(0, 1fr); align-items: center; gap: 14px; width: 100%; text-align: left; }
+.room-agenda .hero-growth { margin: 0; }
+.room-agenda .hero-portrait { text-align: center; }
+.room-agenda #chosen-name { font-size: 12px; }
+.room-agenda .hero-badges, .room-agenda .daily-actions { justify-content: flex-start; }
+.room-agenda .daily-mission { border-top: 1px solid #60715d; padding-top: 18px; }
+.room-agenda .daily-mission h2 { font-size: clamp(27px, 2.7vw, 40px); }
+.room-agenda .daily-actions .primary { margin: 0; }
+.room-easy { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; padding: 8px 13px; border: 1px solid #9aab87; border-radius: 10px; color: var(--ink); text-decoration: none; font-weight: 700; }
+.room-easy span { color: #d9e3bc; font-size: 13px; font-weight: 500; }
+.room-easy:hover { background: #314d39; }
+.room-agenda .today-shortcuts { justify-content: start; margin: 0; }
+@media (max-width: 780px) {
+  #character { width: min(620px, calc(100% - 28px)); }
+  .room-layout { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .room-heading { flex-wrap: wrap; gap: 3px 12px; }
+  .room-heading time { font-size: 13px; }
+  .room-agenda { gap: 12px; }
+}
+@media (max-width: 450px) {
+  .room-heading { display: grid; }
+  .room-label { min-height: 32px; padding: 4px 8px; }
+  .room-label::before { width: 5px; height: 5px; margin-right: 4px; }
+  .room-calendar { left: auto; right: 6px; transform: translateY(-50%); }
+  .room-kitchen { left: 6px; transform: translateY(-50%); }
+  .room-view .daily-companion { padding: 10px 12px; }
+}

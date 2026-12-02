@@ -1,0 +1,68 @@
+.context-tip {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 5px 16px;
+  padding: 9px 13px;
+  border: 1px solid var(--line);
+  border-inline-start: 3px solid var(--accent);
+  border-radius: 9px;
+  background: #243a2c;
+  text-align: start;
+}
+
+.context-tip .context-tip-copy {
+  max-width: 46ch;
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+#companion-name, .context-tip-copy strong { overflow-wrap: anywhere; }
+.context-tip-copy strong {
+  display: block;
+  margin-bottom: 3px;
+  color: var(--ink);
+}
+
+.context-tip .context-tip-dismiss {
+  min-height: 44px;
+  padding: 3px 4px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.context-tip-dismiss:hover { color: var(--accent); }
+.context-tip-dismiss:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.companion-voice-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 12px; }
+.companion-listen {
+  min-height: 36px;
+  padding: 5px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--field);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.companion-listen:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.room-view .daily-companion { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+.companion-voice-status { grid-column: 1 / -1; margin: 0; font-size: 13px; }
+.companion-auto { grid-column: 1 / -1; display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 13px; cursor: pointer; }
+.companion-auto input { width: 16px; height: 16px; margin: 0; accent-color: var(--accent); }
+
+@media (max-width: 430px) {
+  .context-tip { grid-template-columns: minmax(0, 1fr); gap: 3px; }
+  .room-view .daily-companion { grid-template-columns: minmax(0, 1fr); }
+  .context-tip .context-tip-dismiss { justify-self: start; min-height: 44px; margin-block: -3px -7px; }
+}

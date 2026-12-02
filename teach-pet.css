@@ -1,0 +1,20 @@
+.portrait.wears-apron { background-image: url("assets/characters-aprons.webp"); }
+.today-hero .portrait[data-badges="3"] { box-shadow: 0 0 0 3px #dce5a4; }
+.teaching-book { margin-block: 14px; }
+.teaching-book h2, .teaching-book h3, .teaching-book p,
+#teach-dialog h2, #teach-dialog p { margin: 0 0 .45rem; }
+.teaching-book > ul { display: grid; gap: .75rem; list-style: none; padding: 0; margin: .5rem 0 0; }
+.teaching-book li { border-top: 1px solid var(--line); padding-block-start: .75rem; }
+.teaching-book .back { margin: 0; white-space: normal; }
+#teach-dialog { width: min(94vw, 37rem); max-height: 85vh; padding: 1.25rem; border: 1px solid var(--line); border-radius: 1rem; background: var(--surface); color: var(--ink); }
+#teach-dialog::backdrop { background: #070f09b8; }
+.teach-intro, .teach-actions { display: flex; align-items: center; gap: .8rem; }
+#teach-pet-name { color: var(--accent); font-weight: 700; overflow-wrap: anywhere; }
+#teach-dialog fieldset { margin: 1rem 0; padding: .8rem; border: 1px solid var(--line); border-radius: .6rem; }
+#teach-dialog legend { padding-inline: .3rem; font-weight: 700; }
+#teach-dialog label { display: flex; align-items: baseline; gap: .5rem; padding: .35rem 0; }
+#teach-dialog details { margin-top: .5rem; }
+#teach-dialog summary, #teach-ready a { color: var(--accent); cursor: pointer; }
+.teach-actions { flex-wrap: wrap; }
+.teach-actions button { margin: 0; }
+#teach-answer, #teach-ready { font-weight: 650; }

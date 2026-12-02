@@ -7,6 +7,7 @@ const savedStatus = document.querySelector("#saved-status");
 const savedError = document.querySelector("#saved-error");
 
 function renderSavedRecipes(progress) {
+  renderTeachingBook(progress);
   const saved = dinnerRecipes
     .filter(recipe => Object.hasOwn(progress.savedRecipes, recipe.id))
     .sort((a, b) => progress.savedRecipes[b.id].savedAt.localeCompare(progress.savedRecipes[a.id].savedAt));

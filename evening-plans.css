@@ -1,0 +1,40 @@
+.room-door {
+  left: 13%; top: 21%; background: #fae7ad; color: #382a18;
+  border: 1px solid #c5a96f; border-radius: 2px 6px 6px 2px; font-family: inherit; cursor: pointer;
+}
+.room-door::before { background: #944729; }
+.room-door::after { inset: -4px; }
+.room-door:hover { background: #fff1c8; }
+.evening-links { display: grid; border-top: 1px solid #6f826b; }
+.evening-links a { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 0; min-height: 44px; color: var(--ink); text-decoration: none; border-bottom: 1px solid #516951; font-weight: 650; }
+.evening-links a span { color: #e5c783; }
+.evening-links a:hover { color: var(--accent); }
+.door-pinned { background: #f5e5bb; color: #3b3426; padding: 14px; border-radius: 3px 12px 12px 3px; border-inline-start: 4px solid #b38949; }
+.door-pinned p { margin: 6px 0 10px; overflow-wrap: anywhere; }
+.door-pinned .back, .plan-buttons .back, .plan-dialog .back { margin: 0; }
+.door-pinned .back { max-width: 100%; margin-top: 5px; text-align: left; }
+.plan-dialog { width: min(530px, calc(100% - 24px)); max-height: calc(100dvh - 24px); overflow-y: auto; padding: clamp(16px, 3vw, 26px); background: #23392c; color: var(--ink); border: 1px solid var(--line); border-radius: 18px; }
+.plan-dialog::backdrop { background: #101f16d9; }
+.plan-dialog h2 { margin: 0 0 15px; font: bold clamp(26px, 5vw, 34px)/1.12 Georgia,serif; }
+.plan-dialog form, .plan-dialog form > div:not(.plan-buttons), .plan-dialog #invite-food { display: grid; gap: 12px; }
+.plan-dialog label { display: grid; gap: 4px; font-size: 15px; }
+.plan-dialog input:not([type="checkbox"]), .plan-dialog select, .plan-dialog textarea {
+  display: block; min-width: 0; width: 100%; min-height: 42px; padding: 7px 10px; border: 1px solid #86977c; border-radius: 7px; color: var(--ink); background: var(--field); font: inherit;
+}
+.plan-dialog fieldset { min-width: 0; border: 1px solid #667f68; border-radius: 9px; padding: 9px 11px 12px; margin: 0; }
+.plan-dialog .plan-check { display: flex; align-items: center; gap: 8px; }
+.plan-check input { accent-color: var(--accent); }
+.plan-buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.plan-buttons button { min-height: 42px; cursor: pointer; }
+.plan-dialog [role="status"]:empty { display: none; }
+.plan-dialog [role="status"] { color: var(--accent); margin: 6px 0; }
+#invite-food label { grid-template-columns: minmax(0, 1fr) minmax(110px, 40%); align-items: center; }
+#invite-text { white-space: pre-line; overflow-wrap: anywhere; padding-inline-start: 12px; border-inline-start: 2px solid #c4a767; }
+#invite-outcomes { margin: 12px 0; }
+#invite-outcomes button[aria-pressed="true"] { background: #e0e9ae; color: #23382b; }
+.invite-list-card { margin-top: 14px; }
+.invite-list-card h2, .invite-list-card p { margin: 0; }
+#invite-list { display: grid; padding: 0; margin: 0; gap: 6px; list-style: none; }
+#invite-list button { margin: 0; text-align: left; }
+@media (max-width: 800px) { .room-door { left: 7px; transform: translateY(-50%); } }
+@media (max-width: 390px) { .room-door { font-size: 11px; } }

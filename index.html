@@ -8,17 +8,45 @@
   <title>Level Up</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="room.css">
+  <link rel="stylesheet" href="context-tips.css">
+  <link rel="stylesheet" href="achievement-card.css">
+  <link rel="stylesheet" href="weekly.css">
+  <link rel="stylesheet" href="stove.css">
+  <link rel="stylesheet" href="teach-pet.css">
+  <link rel="stylesheet" href="basket.css">
+  <link rel="stylesheet" href="evening-plans.css">
+  <link rel="stylesheet" href="exercise-clips.css">
   <script src="clock.js" defer></script>
+  <script src="long-dinner-recipes.js" defer></script>
   <script src="dinner-data.js" defer></script>
+  <script src="moscow-verified-prices.js" defer></script>
+  <script src="basket-data.js" defer></script>
+  <script src="moscow-prices.js" defer></script>
   <script src="dish-photos.js" defer></script>
   <script src="dinner.js" defer></script>
   <script src="cooking.js" defer></script>
   <script src="dinner-progress.js" defer></script>
+  <script src="stove.js" defer></script>
   <script src="saved-recipes.js" defer></script>
   <script src="workout-data.js" defer></script>
+  <script src="exercise-clips.js" defer></script>
   <script src="workouts.js" defer></script>
   <script src="workout-session.js" defer></script>
   <script src="progress.js" defer></script>
+  <script src="daily-content.js" defer></script>
+  <script src="daily-missions.js" defer></script>
+  <script src="weekly.js" defer></script>
+  <script src="streak.js" defer></script>
+  <script src="companions.js" defer></script>
+  <script src="teach-pet.js" defer></script>
+  <script src="context-tips.js" defer></script>
+  <script src="achievement-link.js" defer></script>
+  <script src="assets/apron-card-art.js" defer></script>
+  <script src="basket.js" defer></script>
+  <script src="door-note.js" defer></script>
+  <script src="dinner-invite.js" defer></script>
+  <script src="achievement-card.js" defer></script>
   <script src="app.js" defer></script>
 </head>
 <body>
@@ -42,39 +70,134 @@
     </section>
   </main>
   <main id="picker" class="shell character-picker" hidden>
-    <h1 id="picker-title" tabindex="-1">Выбери персонажа<span class="period">.</span></h1>
+    <h1 id="picker-title" tabindex="-1"><span id="picker-heading">Выбери персонажа</span><span class="period">.</span></h1>
     <form id="character-form">
-      <div class="character-name">
-        <label for="hero-name">Имя персонажа <span>· необязательно</span></label>
-        <input id="hero-name" name="heroName" maxlength="24" placeholder="Например, Саша" autocomplete="off">
-      </div>
       <div id="portraits" class="portrait-grid" role="radiogroup" aria-labelledby="picker-title"></div>
+      <div class="profile-fields">
+        <div class="character-name">
+          <label for="hero-name">Имя персонажа</label>
+          <input id="hero-name" name="heroName" maxlength="24" placeholder="Например, Саша" autocomplete="off">
+        </div>
+        <div class="character-name">
+          <label for="pet-name">Имя питомца</label>
+          <div class="pet-name-field">
+            <img id="profile-pet-image" width="38" height="38" alt="" hidden>
+            <input id="pet-name" name="petName" maxlength="24" placeholder="Как зовут питомца?" autocomplete="off">
+          </div>
+          <small id="profile-pet-default" hidden></small>
+        </div>
+      </div>
+      <fieldset class="profile-measures">
+        <legend>Рост и вес персонажа <span>· по желанию</span></legend>
+        <div class="profile-fields">
+          <div class="character-name">
+            <label for="hero-height">Рост, см</label>
+            <input id="hero-height" name="heroHeight" type="text" inputmode="decimal" autocomplete="off" placeholder="Например, 175">
+          </div>
+          <div class="character-name">
+            <label for="hero-weight">Вес, кг</label>
+            <input id="hero-weight" name="heroWeight" type="text" inputmode="decimal" autocomplete="off" placeholder="Например, 68,5">
+          </div>
+        </div>
+        <p class="pantry-hint">Эти данные сохраняются в твоём браузере. В карточке достижений их не видно.</p>
+      </fieldset>
       <div class="picker-actions">
-        <a class="back" href="#">← К приветствию</a>
-        <button class="primary" type="submit" disabled>Выбрать <span aria-hidden="true">→</span></button>
+        <a class="back" id="picker-back" href="#">← К приветствию</a>
+        <button class="primary" type="submit" disabled><span id="picker-submit-label">Выбрать</span> <span aria-hidden="true">→</span></button>
       </div>
     </form>
   </main>
 
   <main id="character" class="shell today" hidden>
-    <h1 id="character-title" tabindex="-1">Сегодня<span class="period">.</span></h1>
-    <div class="today-card">
-      <figure class="today-hero">
-        <div id="chosen-portrait" class="portrait" role="img"></div>
-        <figcaption id="chosen-name" hidden></figcaption>
-      </figure>
-      <div class="today-plan">
-        <p class="today-reply" id="meal-reply">После пар? Давай подберём ужин</p>
-        <a class="primary" href="#dinner"><span id="meal-link-text">Подобрать ужин</span> <span aria-hidden="true">→</span></a>
-        <div class="today-shortcuts">
-          <a id="evening-meal-link" class="back" href="#dinner/evening" hidden>Подобрать ужин <span aria-hidden="true">→</span></a>
-          <a class="back" href="#saved">Проверенные <span aria-hidden="true">→</span></a>
-          <a class="back" href="#workouts">Тренировки <span aria-hidden="true">→</span></a>
-          <a class="back" href="#progress">Мой прогресс <span aria-hidden="true">→</span></a>
+    <header class="room-heading">
+      <h1 id="character-title" tabindex="-1">Моя комната<span class="period">.</span></h1>
+      <time id="room-date"></time>
+    </header>
+    <div class="room-layout">
+      <div class="room-view">
+        <nav class="room-scene" aria-label="Предметы в комнате">
+          <img class="room-illustration" src="assets/student-room.webp" alt="Комната студента. На столе открыта книга рецептов, у окна лежанка питомца, справа коврик и настенный календарь." width="1536" height="1024" loading="lazy">
+          <a class="room-label room-kitchen" href="#dinner"><span id="meal-link-text">Подобрать ужин</span></a>
+          <a class="room-label room-calendar" href="#progress/week">Моя неделя</a>
+          <a class="room-label room-mat" href="#workouts">Тренировки</a>
+          <button class="room-label room-door" type="button" id="door-open">Записка на двери</button>
+          <button type="button" class="room-pet" id="room-pet" aria-controls="daily-tip" hidden><span id="companion-art"></span></button>
+        </nav>
+        <div class="daily-companion" id="daily-companion" hidden>
+          <div class="companion-speech">
+            <strong id="companion-name"></strong>
+            <p class="daily-tip" id="daily-tip" aria-live="polite"></p>
+          </div>
+          <div class="companion-voice-actions">
+            <button type="button" class="companion-listen" id="companion-listen">Послушать</button>
+            <button type="button" class="companion-next" id="companion-next">Ещё совет</button>
+          </div>
+          <label class="companion-auto"><input type="checkbox" id="companion-auto"> Озвучивать новые советы</label>
+          <p class="companion-voice-status" id="companion-voice-status" role="status" hidden></p>
         </div>
       </div>
+      <div class="room-agenda">
+        <div class="today-hero">
+          <figure class="hero-portrait">
+            <div id="chosen-portrait" class="portrait" role="img"></div>
+            <figcaption id="chosen-name" hidden></figcaption>
+          </figure>
+          <div class="hero-growth">
+            <strong id="hero-level"></strong>
+            <progress id="hero-level-bar" aria-label="Опыт до следующего уровня"></progress>
+            <span id="hero-level-xp"></span>
+            <ul id="hero-badges" class="hero-badges" aria-label="Достижения" hidden></ul>
+            <a class="profile-edit-link" id="edit-profile" href="#start">Изменить профиль или сменить персонажа</a>
+          </div>
+        </div>
+        <section class="daily-mission" aria-labelledby="daily-title">
+          <p class="daily-day">Сегодня · <span id="daily-day"></span></p>
+          <h2 id="daily-title"></h2>
+          <p class="daily-status" id="daily-status" hidden></p>
+          <div class="daily-recipe" id="daily-recipe" aria-live="polite" hidden>
+            <strong id="daily-recipe-title"></strong>
+            <span id="daily-recipe-facts"></span>
+            <span id="daily-recipe-note"></span>
+          </div>
+          <div class="daily-actions" id="daily-actions">
+            <a class="primary" id="daily-action"></a>
+            <button type="button" class="primary" id="daily-open-recipe" hidden>Открыть рецепт</button>
+            <button type="button" class="back" id="daily-alternative" hidden>Другой вариант</button>
+            <a class="back" id="daily-conditions" href="#dinner/evening" hidden>Изменить условия</a>
+          </div>
+          <p class="saved-error" id="daily-error" role="alert" hidden></p>
+        </section>
+        <a class="room-easy" href="#dinner/easy">Сил мало <span>Лёгкий вечер →</span></a>
+        <section class="door-pinned" id="door-pinned" hidden aria-labelledby="door-pinned-title">
+          <strong id="door-pinned-title"></strong>
+          <p id="door-preview"></p>
+          <button class="back" type="button" id="door-launch">Открыть план</button>
+          <button class="back" type="button" id="door-read">К записке</button>
+        </section>
+        <nav class="evening-links" aria-label="Планы на вечер">
+          <a href="#basket">Одна корзина — два ужина <span aria-hidden="true">→</span></a>
+          <a href="#stove">Когда освободить плиту? <span aria-hidden="true">→</span></a>
+          <a href="#saved/skills">Научи питомца готовить <span aria-hidden="true">→</span></a>
+        </nav>
+        <nav class="today-shortcuts" aria-label="Другие действия">
+          <a id="evening-meal-link" class="back" href="#dinner/evening" hidden>Подобрать ужин <span aria-hidden="true">→</span></a>
+          <a class="back" href="#saved">Проверенные <span aria-hidden="true">→</span></a>
+          <a class="back" href="#progress">Мой прогресс <span aria-hidden="true">→</span></a>
+        </nav>
+      </div>
     </div>
-    <a class="back" href="#start">Сменить персонажа</a>
+    <section class="streak dinner-card" aria-labelledby="streak-title">
+      <div>
+        <h2 id="streak-title"><span aria-hidden="true">🔥</span> Огонёк</h2>
+        <p id="streak-count"></p>
+        <p id="streak-status"></p>
+      </div>
+      <ol id="streak-week" aria-label="Последние семь дней"></ol>
+    </section>
+    <section class="dinner-card invite-list-card" id="invite-room" hidden aria-labelledby="invite-room-title">
+      <h2 id="invite-room-title">Ужины с соседом</h2>
+      <p id="invite-count"></p><ul id="invite-list"></ul>
+    </section>
   </main>
 
   <main id="progress" class="shell today" hidden>
@@ -89,7 +212,31 @@
         <div><dt>Приготовил</dt><dd id="progress-cooked"></dd></div>
         <div><dt>Потренировался</dt><dd id="progress-trained"></dd></div>
       </dl>
+      <button type="button" class="back" id="achievement-card-open">Карточка достижений</button>
     </div>
+    <section class="dinner-card weekly-card" aria-labelledby="weekly-title">
+      <header class="weekly-heading">
+        <h2 id="weekly-title" tabindex="-1">Моя неделя</h2>
+        <p id="weekly-dates"></p>
+      </header>
+      <dl class="weekly-totals">
+        <div><dt>Готовки</dt><dd id="weekly-meals">0</dd></div>
+        <div><dt>Тренировки</dt><dd id="weekly-workouts">0</dd></div>
+        <div><dt>Новых в «Проверенных»</dt><dd id="weekly-saved">0</dd></div>
+      </dl>
+      <ol class="weekly-days" id="weekly-days" aria-label="Дни с готовкой или тренировкой"></ol>
+      <div class="weekly-goal">
+        <label for="weekly-goal">Сколько раз хочешь приготовить на этой неделе?</label>
+        <select id="weekly-goal">
+          <option value="0">Без цели</option>
+          <option value="1">1 раз</option><option value="2">2 раза</option>
+          <option value="3">3 раза</option><option value="4">4 раза</option>
+          <option value="5">5 раз</option><option value="6">6 раз</option>
+          <option value="7">7 раз</option>
+        </select>
+        <p id="weekly-goal-status" role="status"></p>
+      </div>
+    </section>
     <section class="dinner-card progress-history" aria-labelledby="progress-history-title">
       <h2 id="progress-history-title">Недавние действия</h2>
       <div id="progress-entries"></div>
@@ -99,7 +246,13 @@
       </div>
     </section>
     <details class="dinner-card progress-history">
+      <summary>Задания и советы на 30 дней</summary>
+      <ol class="daily-calendar" id="daily-calendar"></ol>
+    </details>
+    <details class="dinner-card progress-history">
       <summary>Перенос сохранения</summary>
+      <p class="pantry-hint">Код содержит имена героев и питомцев и игровой прогресс. Для новой игры друзьям достаточно архива с игрой.</p>
+      <label><input id="progress-transfer-measurements" type="checkbox" autocomplete="off"> Включить рост и вес персонажей в код</label>
       <label for="progress-transfer">Код сохранения</label>
       <textarea id="progress-transfer" rows="4" spellcheck="false"></textarea>
       <div class="workout-actions">
@@ -108,7 +261,7 @@
       </div>
       <p id="progress-message" role="status"></p>
     </details>
-    <a class="back" href="#character">← На «Сегодня»</a>
+    <a class="back" href="#character">← В комнату</a>
   </main>
 
   <main id="workouts" class="shell character-picker" hidden>
@@ -125,11 +278,12 @@
         </fieldset>
         <fieldset>
           <legend>Какой инвентарь доступен?</legend>
+          <p class="pantry-hint">Можно выбрать несколько вариантов.</p>
           <div id="workout-gear" class="dinner-options"></div>
         </fieldset>
       </div>
       <div class="picker-actions">
-        <a class="back" href="#character">← На «Сегодня»</a>
+        <a class="back" href="#character">← В комнату</a>
         <button class="primary" type="submit">Подобрать тренировку <span aria-hidden="true">→</span></button>
       </div>
     </form>
@@ -155,6 +309,14 @@
       </div>
       <a class="back" href="#workouts">← Изменить условия</a>
     </section>
+    <details id="exercise-clip-library" class="dinner-card exercise-library">
+      <summary>Посмотреть анимации упражнений</summary>
+      <div class="exercise-clip-fields">
+        <label>Упражнение или сцена <select id="exercise-clip-topic"></select></label>
+        <label>Кто показывает <select id="exercise-clip-variant"></select></label>
+      </div>
+      <video id="exercise-library-video" class="exercise-video" controls muted loop playsinline preload="auto" aria-label="Анимация выбранного упражнения"></video>
+    </details>
   </main>
 
   <main id="workout-session" class="shell character-picker" hidden>
@@ -177,10 +339,15 @@
         <h2 id="workout-exercise-title" tabindex="-1"></h2>
         <p id="workout-exercise-cue"></p>
         <p id="workout-exercise-requirements" hidden></p>
+        <figure id="exercise-step-clip" class="exercise-step-clip" hidden>
+          <video class="exercise-video" controls muted loop playsinline preload="auto"></video>
+          <figcaption></figcaption>
+        </figure>
         <nav class="workout-actions" aria-label="Упражнения">
           <a class="back" id="workout-previous" hidden>← Предыдущее упражнение</a>
           <a class="primary" id="workout-next" hidden>Следующее упражнение →</a>
         </nav>
+        <aside id="workout-context-tip" class="context-tip" aria-label="Совет героя" hidden></aside>
       </section>
       <div class="workout-actions">
         <button id="workout-complete" class="primary" type="button">Завершил тренировку</button>
@@ -209,15 +376,22 @@
     <h1 id="dinner-title" tabindex="-1"><span id="meal-title-text">Подобрать ужин</span><span class="period">.</span></h1>
     <form id="dinner-form">
       <div class="dinner-card">
+        <p id="easy-form-help" class="pantry-hint" hidden>Подберём по твоим условиям. При одинаковом запасе продуктов выше будут знакомые блюда и рецепты с короткой активной готовкой.</p>
+        <a id="easy-mode-link" class="back" href="#dinner/easy">Сил мало</a>
         <fieldset>
           <legend>Сколько времени есть?</legend>
           <div class="dinner-options" aria-label="Выбрать время">
             <button type="button" data-minutes="10" aria-pressed="false">10 минут</button>
             <button type="button" data-minutes="20" aria-pressed="true">20 минут</button>
             <button type="button" data-minutes="30" aria-pressed="false">30 минут</button>
+            <button type="button" data-minutes="40" aria-pressed="false">40 минут</button>
+            <button type="button" data-minutes="50" aria-pressed="false">50 минут</button>
           </div>
           <label class="dinner-field" for="dinner-minutes">Время в минутах
             <input id="dinner-minutes" name="minutes" type="number" min="1" max="1440" step="1" value="20" required>
+          </label>
+          <label class="dinner-long-choice" id="dinner-long-choice" hidden>
+            <input type="checkbox" name="longOnly" disabled> Только блюда от 31 минуты
           </label>
         </fieldset>
         <label class="dinner-field" for="dinner-pantry">Какие продукты есть дома? <span>· необязательно</span>
@@ -233,9 +407,15 @@
         <label class="dinner-field" for="dinner-budget">Бюджет на порцию, ₽ <span>· необязательно</span>
           <input id="dinner-budget" name="budget" type="text" inputmode="decimal" placeholder="Например, 100">
         </label>
+        <label class="dinner-field" for="dinner-price-store">Источник цен
+          <select id="dinner-price-store" name="priceStore" aria-describedby="price-store-help">
+            <option value="">Демо-оценки</option>
+          </select>
+        </label>
+        <p id="price-store-help" class="pantry-hint">Подбор по магазину использует датированные цены упаковок. Их можно сверить или добавить в карточке рецепта.</p>
       </div>
       <div class="picker-actions">
-        <a class="back" href="#character">← На «Сегодня»</a>
+        <a class="back" href="#character">← В комнату</a>
         <button class="primary" type="submit">Найти блюдо <span aria-hidden="true">→</span></button>
       </div>
     </form>
@@ -247,6 +427,8 @@
       <a class="back gallery-menu" href="#character">← В меню</a>
       <a class="back gallery-menu" data-dinner-conditions href="#dinner">Изменить условия</a>
     </div>
+    <p id="dinner-price-note" class="price-note"></p>
+    <p id="easy-result-note" class="price-note" hidden>Лёгкий вечер · активное время показывает, сколько минут ты будешь занят готовкой.</p>
     <div id="dish-grid"></div>
     <nav id="dish-pages" class="dish-pages" aria-label="Страницы поиска">
       <a id="previous-page" class="back" href="#dinner-result">← Назад</a>
@@ -258,6 +440,31 @@
     </article>
   </main>
 
+  <main id="stove" class="shell character-picker" hidden>
+    <h1 id="stove-title" tabindex="-1">Плита по очереди<span class="period">.</span></h1>
+    <form id="stove-form" class="dinner-card">
+      <div class="stove-fields">
+        <label class="dinner-field">Начну готовить в
+          <input type="time" name="start" required>
+        </label>
+        <label class="dinner-field">Освободить конфорку к
+          <input type="time" name="deadline" required>
+        </label>
+        <label class="dinner-field">Через сколько минут моя очередь?
+          <input type="number" name="wait" value="0" min="0" max="1440" step="1" required>
+        </label>
+        <label class="dinner-field">Сколько всего минут до еды?
+          <input type="number" name="total" value="40" min="1" max="1440" step="1" required>
+        </label>
+      </div>
+      <label class="stove-day"><input type="checkbox" name="nextDay"> Освободить конфорку на следующие сутки</label>
+    </form>
+    <p id="stove-status" role="status"></p>
+    <div id="stove-results"></div>
+    <p id="stove-error" role="alert" hidden></p>
+    <a class="back" href="#character">← В комнату</a>
+  </main>
+
   <main id="saved" class="shell character-picker" hidden>
     <h1 id="saved-title" tabindex="-1">Проверенные<span class="period">.</span></h1>
     <div id="saved-empty" class="dinner-card saved-empty" hidden>
@@ -265,9 +472,31 @@
       <a class="primary" href="#dinner">Подобрать ужин <span aria-hidden="true">→</span></a>
     </div>
     <ul id="saved-list" class="saved-list" role="list" hidden></ul>
+    <section class="dinner-card teaching-book" aria-labelledby="teach-book-title">
+      <h2 id="teach-book-title" tabindex="-1">Моя кулинарная книга</h2>
+      <p>Приготовь одно блюдо дважды, затем научи ему питомца. За первый законченный урок герой получит фартук.</p>
+      <ul id="teach-book-list"></ul>
+      <p id="teach-book-status" role="status"></p>
+    </section>
+    <dialog id="teach-dialog" aria-labelledby="teach-title">
+      <form id="teach-form">
+        <div class="teach-intro"><div id="teach-pet-art"></div><div><p id="teach-pet-name"></p><h2 id="teach-title"></h2></div></div>
+        <p>Сегодня я повар! Помоги мне собрать продукты и вспомнить, с чего начать.</p>
+        <button id="teach-listen" type="button" class="companion-listen">Послушать</button>
+        <p id="teach-voice-status" role="status" hidden></p>
+        <fieldset><legend>Какие два продукта мне достать?</legend><div id="teach-ingredients"></div>
+          <details data-teach-hint><summary>Подсказка по продуктам</summary><p id="teach-pantry-hint"></p></details>
+        </fieldset>
+        <fieldset><legend>Какой шаг будет первым?</legend><div id="teach-steps"></div>
+          <details data-teach-hint><summary>Подсказка по шагам</summary><p id="teach-step-hint"></p></details>
+        </fieldset>
+        <p id="teach-answer" role="status"></p>
+        <div class="teach-actions"><button type="button" class="back" id="teach-close">Вернуться в книгу</button><button type="submit" class="primary">Перейти к готовке</button></div>
+      </form>
+    </dialog>
     <p id="saved-status" class="sr-only" role="status"></p>
     <p id="saved-error" class="saved-error" role="alert" hidden></p>
-    <a class="back" href="#character">← На «Сегодня»</a>
+    <a class="back" href="#character">← В комнату</a>
     <template id="saved-card">
       <li class="dinner-card saved-card">
         <h2></h2>
@@ -292,7 +521,9 @@
         <div><dt>Цена порции · ориентир</dt><dd id="recipe-price"></dd></div>
         <div><dt>Техника</dt><dd id="recipe-tools"></dd></div>
       </dl>
+      <p class="price-note" id="recipe-price-source"></p>
       <p id="recipe-pantry" class="recipe-pantry" hidden></p>
+      <p id="recipe-timing-note" class="recipe-pantry" hidden></p>
       <section class="recipe-nutrition">
         <h2>КБЖУ на порцию</h2>
         <dl>
@@ -310,12 +541,36 @@
         <ol id="recipe-steps"></ol>
       </section>
       <p id="recipe-temperature" hidden></p>
-      <a id="recipe-cook" class="primary">Приготовить <span aria-hidden="true">→</span></a>
+      <aside id="recipe-context-tip" class="context-tip" aria-label="Совет героя" hidden></aside>
+      <section id="easy-prep" hidden>
+        <h2>Начни с малого</h2>
+        <p>Достань посуду и продукты из списка. Когда всё будет под рукой, переходи к первому шагу.</p>
+      </section>
+      <a id="recipe-cook" class="primary"><span data-cook-label>Приготовить</span> <span aria-hidden="true">→</span></a>
+      <button id="invite-open" type="button" class="back">Позвать соседа на ужин</button>
       <button id="recipe-mark-ready" type="button" class="back dinner-mark-ready" data-dinner-complete>Приготовил</button>
+      <details class="recipe-retail">
+        <summary>Цены в магазинах Москвы</summary>
+        <ul id="price-store-comparison"></ul>
+        <ul id="price-verified-links" aria-label="Товары из каталога магазина" hidden></ul>
+        <form id="price-editor">
+          <div class="price-fields">
+            <label>Магазин <select name="retailStore"></select></label>
+            <label>Адрес магазина или доставки <input name="retailAddress" maxlength="100" required></label>
+            <label>Дата проверки <input type="date" name="retailDate" min="2000-01-01" max="2099-12-31" required></label>
+          </div>
+          <a id="price-editor-catalog" target="_blank" rel="noopener noreferrer">Открыть каталог магазина</a>
+          <p>Введи цену полной упаковки. Количество для рецепта и количество в упаковке указывай в одинаковых единицах, например в граммах.</p>
+          <div id="price-editor-ingredients"></div>
+          <button type="submit" class="back">Сохранить цены упаковок</button>
+          <p class="price-note" id="price-editor-status" role="status"></p>
+        </form>
+      </details>
       <div class="recipe-sources">
         <a id="recipe-source" target="_blank" rel="noopener noreferrer" hidden>Источник рецепта</a>
         <a id="photo-source" target="_blank" rel="noopener noreferrer" hidden>Источник фото</a>
       </div>
+      <p class="price-note" id="recipe-image-note" hidden>Иллюстрация блюда создана с помощью ИИ.</p>
     </article>
     <article id="cooking-guide" class="dinner-card cooking-guide" hidden>
       <div class="cooking-step">
@@ -324,8 +579,9 @@
         <p id="cooking-temperature" hidden></p>
       </div>
       <div class="cooking-media">
-        <div id="cooking-animation" class="cooking-animation" aria-hidden="true"></div>
-        <button id="cooking-motion" class="back" type="button">Пауза анимации</button>
+        <video id="cooking-animation" class="cooking-animation" muted loop playsinline preload="auto" aria-label="Анимация шага"></video>
+        <p id="cooking-media-error" class="pantry-hint" role="status" hidden>Не удалось воспроизвести ролик. Инструкция к шагу приведена выше.</p>
+        <button id="cooking-motion" class="back" type="button" aria-controls="cooking-animation">Пауза анимации</button>
       </div>
       <details>
         <summary>Ингредиенты</summary>
@@ -336,11 +592,48 @@
         <a id="cooking-next" class="primary">Следующий шаг →</a>
         <button id="cooking-mark-ready" type="button" class="primary dinner-mark-ready" data-dinner-complete hidden>Приготовил</button>
       </nav>
+      <aside id="cooking-context-tip" class="context-tip" aria-label="Совет героя" hidden></aside>
     </article>
     <a id="cooking-recipe" class="back" hidden>← К рецепту</a>
     <a id="recipe-back" class="back" href="#dinner-result">← К блюдам</a>
   </main>
 
+  <main id="basket" class="shell today" hidden>
+    <h1 id="basket-title" tabindex="-1">Одна корзина на два ужина<span class="period">.</span></h1>
+    <p>Подбери два разных блюда по одной порции. Бюджет считается по целым упаковкам на кассе.</p>
+    <form class="dinner-card" id="basket-form">
+      <label class="dinner-field">Бюджет на всю покупку, ₽
+        <input type="number" id="basket-budget" min="0" max="1000000" step="0.01" value="500" required>
+      </label>
+      <fieldset><legend>Доступная техника</legend><div class="basket-picks">
+        <label><input type="checkbox" name="basket-tool" value="stove" checked> Плита</label>
+        <label><input type="checkbox" name="basket-tool" value="microwave" checked> Микроволновка</label>
+        <label><input type="checkbox" name="basket-tool" value="multicooker" checked> Мультиварка</label>
+      </div></fieldset>
+      <details><summary>Продукты уже дома</summary><p>Отметь, чего хватит на оба ужина. Воду берём дома.</p><div id="basket-pantry" class="basket-picks"></div></details>
+      <button type="submit" class="primary">Подобрать два ужина</button>
+    </form>
+    <section class="dinner-card" aria-labelledby="basket-result-title">
+      <h2 id="basket-result-title" tabindex="-1">Подходящие пары</h2>
+      <p id="basket-source"></p>
+      <p id="basket-status" role="status"></p>
+      <label id="basket-picker" class="dinner-field" hidden>Выбрать пару <select id="basket-pair"></select></label>
+      <div id="basket-plan" hidden>
+        <div id="basket-evenings"></div>
+        <fieldset id="basket-followup" hidden>
+          <legend>Пришлось что-нибудь докупить? <small>· необязательно</small></legend>
+          <div class="basket-picks">
+            <label><input type="radio" name="basket-extra" value="yes"> Да</label>
+            <label><input type="radio" name="basket-extra" value="no"> Нет</label>
+          </div>
+        </fieldset>
+        <h3 id="basket-total"></h3>
+        <ul id="basket-items"></ul>
+        <p id="basket-error" role="alert" hidden></p>
+      </div>
+    </section>
+    <a class="back" href="#character">← В комнату</a>
+  </main>
   <main id="dinner-ready" class="shell today" hidden>
     <h1 id="dinner-ready-title" tabindex="-1">Ужин готов<span class="period">!</span></h1>
     <div class="today-card dinner-ready-card">
@@ -353,6 +646,18 @@
         <p id="dinner-ready-reaction"></p>
         <p id="dinner-ready-xp" class="dinner-ready-xp"></p>
         <p id="dinner-ready-total"></p>
+        <ul id="dinner-ready-badges" class="hero-badges" aria-label="Достижения за это блюдо" hidden></ul>
+        <p id="teach-ready" hidden><span></span> <a href="#saved/skills">Открыть книгу</a></p>
+        <button type="button" class="back" id="share-earned-badge" hidden>Поделиться достижением</button>
+        <aside id="ready-context-tip" class="context-tip" aria-label="Совет героя" hidden></aside>
+        <fieldset id="dinner-timing-options" class="dinner-timing-options">
+          <legend id="dinner-timing-question">Удалось уложиться в указанное время?</legend>
+          <div class="dinner-options">
+            <button type="button" value="on-time" aria-pressed="false">Да</button>
+            <button type="button" value="over" aria-pressed="false">Понадобилось больше времени</button>
+          </div>
+          <p id="dinner-timing-status" role="status"></p>
+        </fieldset>
         <div class="dinner-ready-actions">
           <button id="dinner-ready-save" class="primary" type="button">Сохранить в проверенные</button>
           <span id="dinner-ready-saved" role="status" hidden>✓ В проверенных</span>
@@ -361,8 +666,54 @@
         <p id="dinner-ready-error" role="alert" hidden></p>
       </div>
     </div>
-    <a class="back" href="#character">← На «Сегодня»</a>
+    <a class="back" href="#character">← В комнату</a>
   </main>
+
+  <dialog id="door-dialog" class="plan-dialog" aria-labelledby="door-title">
+    <h2 id="door-title">Записка на двери</h2>
+    <form id="door-form">
+      <label>Когда выполнить <input id="door-date" type="date" required></label>
+      <label>Когда я… <input id="door-cue" maxlength="100" required placeholder="закрою ноутбук после последней пары"></label>
+      <label>Мой первый шаг <input id="door-step" maxlength="110" required placeholder="разложу коврик у стола"></label>
+      <label>Что запланировать <select id="door-kind"><option value="workout">Тренировку</option><option value="meal">Блюдо</option></select></label>
+      <label>Мой выбор <select id="door-target"></select></label>
+      <label id="door-place-label">Место тренировки <select id="door-place"><option value="home">Дома</option><option value="outdoor">На улице</option></select></label>
+      <label>Что подготовить заранее <input id="door-prep" maxlength="110" placeholder="Например, оставить коврик возле стола"></label>
+      <label class="plan-check"><input id="door-prepared" type="checkbox"> Уже подготовлено</label>
+      <div id="door-reflection" hidden>
+        <label><span id="door-question">Когда это случилось, вспомнил о плане?</span>
+          <select id="door-response"><option value="">Пока без ответа</option><option value="yes">Да, вспомнил</option><option value="no">Пропустил этот момент</option></select>
+        </label>
+      </div>
+      <div class="plan-buttons"><button type="submit" class="primary">Повесить записку</button><button type="button" class="back" id="door-remove" hidden>Снять записку</button><button type="button" class="back" data-plan-close>Закрыть</button></div>
+      <p role="status" id="door-status"></p>
+    </form>
+  </dialog>
+
+  <dialog id="invite-dialog" class="plan-dialog" aria-labelledby="invite-title">
+    <h2 id="invite-title">Готовим с соседом</h2><p id="invite-dish"></p>
+    <form id="invite-form">
+      <p id="invite-servings"></p>
+      <label>Дата и время на вашей кухне <input id="invite-time" type="datetime-local" required></label>
+      <fieldset><legend>Кто приносит продукты?</legend><div id="invite-food"></div></fieldset>
+      <label>Что сделаю я <input id="invite-host-role" maxlength="140" required></label>
+      <label>Что сделает сосед <input id="invite-guest-role" maxlength="140" required></label>
+      <div class="plan-buttons"><button type="submit" class="primary">Создать приглашение</button><button type="button" class="back" data-plan-close>Закрыть</button></div>
+    </form>
+    <section id="invite-result" hidden>
+      <p id="invite-text"></p>
+      <div class="plan-buttons">
+        <button type="button" class="primary" id="invite-link">Скопировать ссылку</button>
+        <button type="button" class="back" id="invite-copy">Скопировать текст</button>
+        <button type="button" class="back" id="invite-edit">Изменить</button>
+      </div>
+      <p class="pantry-hint">По ссылке друг увидит приглашение в браузере через itty.bitty.site.</p>
+      <textarea id="invite-manual" aria-label="Приглашение для копирования" readonly hidden></textarea>
+      <fieldset id="invite-outcomes"><legend>Ужин состоялся?</legend><div class="plan-buttons"><button type="button" class="back" value="together">Готовили вместе</button><button type="button" class="back" value="missed">Не получилось</button></div></fieldset>
+      <button type="button" class="back" data-plan-close>Закрыть</button>
+    </section>
+    <p role="status" id="invite-status"></p>
+  </dialog>
 
   <dialog id="dinner-confirm" class="dinner-confirm" aria-labelledby="dinner-confirm-title">
     <form id="dinner-confirm-form">

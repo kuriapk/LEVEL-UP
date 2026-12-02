@@ -19,17 +19,44 @@ const recipeScreen = document.querySelector("#recipe");
 const form = document.querySelector("#character-form");
 const submit = form.querySelector("button");
 
+function validMeasure(value) {
+  return Number.isFinite(value) && value > 0;
+}
+
+function characterFields(record = {}) {
+  const name = value => typeof value === "string" ? value.trim().slice(0, 24) : "";
+  return {
+    name: name(record.name),
+    petName: name(record.petName),
+    heightCm: validMeasure(record.heightCm) ? record.heightCm : null,
+    weightKg: validMeasure(record.weightKg) ? record.weightKg : null,
+  };
+}
+
+function validCharacterRecord(record) {
+  const validFields = value => value && typeof value === "object" && !Array.isArray(value) &&
+    typeof value.name === "string" && value.name.length <= 24 &&
+    (value.petName === undefined || (typeof value.petName === "string" && value.petName.length <= 24)) &&
+    [value.heightCm, value.weightKg].every(number => number == null || validMeasure(number));
+  if (!validFields(record) || !Object.hasOwn(portraits, record.portrait)) return false;
+  return record.others === undefined || (record.others !== null && typeof record.others === "object" &&
+    !Array.isArray(record.others) && Object.entries(record.others).every(([portrait, fields]) =>
+      Object.hasOwn(portraits, portrait) && portrait !== record.portrait && validFields(fields)));
+}
+
 function loadCharacter() {
-  const empty = { portrait: "", name: "" };
+  const empty = { portrait: "", ...characterFields(), others: {} };
   try {
     const raw = localStorage.getItem(storageKey);
     if (Object.hasOwn(portraits, raw)) return { ...empty, portrait: raw };
     const saved = JSON.parse(raw);
     if (saved && Object.hasOwn(portraits, saved.portrait)) {
-      return {
-        portrait: saved.portrait,
-        name: typeof saved.name === "string" ? saved.name.trim().slice(0, 24) : "",
-      };
+      const others = {};
+      for (const id of Object.keys(portraits)) {
+        const fields = saved.others?.[id];
+        if (id !== saved.portrait && fields && typeof fields === "object") others[id] = characterFields(fields);
+      }
+      return { portrait: saved.portrait, ...characterFields(saved), others };
     }
   } catch {
     // Use an empty selection when the browser cannot read the save.
@@ -39,6 +66,10 @@ function loadCharacter() {
 
 let selected = loadCharacter();
 
+function characterProfile(portrait) {
+  return { portrait, ...characterFields(portrait === selected.portrait ? selected : selected.others[portrait]) };
+}
+
 function portraitPosition(index) {
   return `--portrait-x:${index % 3 * 50}%;--portrait-y:${Math.floor(index / 3) * 100}%`;
 }
@@ -46,7 +77,9 @@ function portraitPosition(index) {
 function renderHero(prefix, hero) {
   const image = document.querySelector(`#${prefix}-portrait`);
   image.style.cssText = portraitPosition(Object.keys(portraits).indexOf(hero.portrait));
-  image.setAttribute("aria-label", portraits[hero.portrait]);
+  const apron = dinnerProgress().history.some(isCompletedLesson);
+  image.classList.toggle("wears-apron", apron);
+  image.setAttribute("aria-label", portraits[hero.portrait] + (apron ? ", в поварском фартуке" : ""));
   const name = document.querySelector(`#${prefix}-name`);
   name.textContent = hero.name;
   name.hidden = !hero.name;
@@ -58,14 +91,52 @@ form.querySelector("#portraits").innerHTML = Object.entries(portraits).map(([id,
     <span class="portrait" style="${portraitPosition(index)}" aria-hidden="true"></span>
   </label>`).join("");
 
-function updateSubmit() {
-  submit.disabled = !form.elements.portrait.value;
+let editingPortrait = "";
+const measureInputs = [form.elements.heroHeight, form.elements.heroWeight];
+const formatMeasure = new Intl.NumberFormat("ru-RU", {useGrouping: false, maximumSignificantDigits: 21});
+
+function measureValue(input) {
+  const raw = input.value.trim();
+  if (!raw) return null;
+  return /^\d+(?:[.,]\d+)?$/.test(raw) ? Number(raw.replace(",", ".")) : NaN;
+}
+
+function validateMeasure(input) {
+  const value = measureValue(input);
+  input.setCustomValidity(value === null || validMeasure(value) ? "" : "Введи число больше нуля. Дробную часть можно отделить запятой.");
+}
+
+function showProfileFields(id, keepInputs = false) {
+  editingPortrait = id;
+  const fields = characterProfile(id);
+  const pet = companions[id];
+  if (!keepInputs) {
+    form.elements.heroName.value = fields.name;
+    form.elements.petName.value = fields.petName;
+    form.elements.heroHeight.value = fields.heightCm === null ? "" : formatMeasure.format(fields.heightCm);
+    form.elements.heroWeight.value = fields.weightKg === null ? "" : formatMeasure.format(fields.weightKg);
+    measureInputs.forEach(validateMeasure);
+  }
+  const photo = document.querySelector("#profile-pet-image");
+  const hint = document.querySelector("#profile-pet-default");
+  photo.hidden = hint.hidden = !pet;
+  if (pet) {
+    photo.src = `assets/pets/${pet.art}.webp`;
+    photo.alt = pet.animal;
+    hint.textContent = `Имя по умолчанию — ${pet.name}.`;
+  } else {
+    photo.removeAttribute("src");
+    photo.alt = hint.textContent = "";
+  }
+  form.elements.petName.placeholder = pet?.name ?? "Как зовут питомца?";
+  submit.disabled = !id;
 }
 
 function showScreen(moveFocus = false) {
   const requested = location.hash.slice(1);
   const [screen, detail, argument, repeatId, exercise] = requested.split("/");
-  const heroRoutes = ["character", "dinner", "dinner-result", "recipe", "cook", "dinner-ready", "saved", "workouts", "workout", "progress"];
+  if (screen === "dinner-result") refreshDinnerMatches();
+  const heroRoutes = ["character", "basket", "stove", "dinner", "dinner-result", "recipe", "cook", "dinner-ready", "saved", "workouts", "workout", "progress"];
   const pages = dishPages();
   const isRecipeRoute = screen === "recipe" || screen === "cook";
   const progress = dinnerProgress();
@@ -90,7 +161,10 @@ function showScreen(moveFocus = false) {
   if (route === "dinner-result" && !submittedDinner) route = "dinner";
   if (route === "dinner-ready" && !entry) route = "character";
   if (route === "workout" && !session) route = "workouts";
-  const evening = route === "dinner" && screen === "dinner" && detail === "evening";
+  const easyEvening = route === "dinner" && detail === "easy";
+  const evening = route === "dinner" && (detail === "evening" || easyEvening);
+  const weekView = route === "progress" && detail === "week";
+  const skillsView = route === "saved" && detail === "skills";
   const meal = meals[evening ? "dinner" : mealKeyAt()];
   const requestedPage = screen === "dinner-result" && /^[1-9]\d*$/.test(detail || "") ? Number(detail) - 1 : 0;
   const page = Math.max(0, Math.min(requestedPage, pages.length - 1));
@@ -99,12 +173,14 @@ function showScreen(moveFocus = false) {
     route === "dinner-ready" ? `dinner-ready/${entry.id}` :
     route === "workouts" && workout ? `workouts/${workout.detail}` :
     route === "workout" ? workoutSessionHref(session, session.index).slice(1) :
-    route === "dinner-result" ? resultRoute(page).slice(1) : evening ? "dinner/evening" : route;
+    route === "dinner-result" ? resultRoute(page).slice(1) : evening ? `dinner/${detail}` :
+    weekView ? "progress/week" : skillsView ? "saved/skills" : route;
   if (routeHash !== requested) history.replaceState(null, "", routeHash ? `#${routeHash}` : location.pathname + location.search);
   document.body.dataset.screen = ["cook", "dinner-ready"].includes(route) ? "recipe" : route || "welcome";
   welcome.hidden = Boolean(route);
   picker.hidden = route !== "start";
   today.hidden = route !== "character";
+  document.querySelector("#basket").hidden = route !== "basket";
   dinner.hidden = route !== "dinner";
   dinnerResult.hidden = route !== "dinner-result";
   recipeScreen.hidden = route !== "recipe" && route !== "cook";
@@ -112,44 +188,64 @@ function showScreen(moveFocus = false) {
   document.querySelector("#workouts").hidden = route !== "workouts";
   document.querySelector("#progress").hidden = route !== "progress";
   workoutSessionScreen.hidden = route !== "workout";
+  leaveExerciseClips(route);
+  document.querySelector("#stove").hidden = route !== "stove";
   if (workoutConfirmation.open) workoutConfirmation.close();
   document.querySelector("#dinner-ready").hidden = route !== "dinner-ready";
   document.querySelector("#recipe-detail").hidden = route !== "recipe" || !attempt;
   document.querySelector("#recipe-back").hidden = route !== "recipe" || !attempt;
   document.querySelector("#recipe-unavailable").hidden = route !== "recipe" || Boolean(attempt);
   document.querySelector("#cooking-guide").hidden = route !== "cook";
+  if (route !== "cook") cookingArt.pause();
   document.querySelector("#cooking-recipe").hidden = route !== "cook";
   document.querySelector(".header").hidden = route === "dinner-result" && pages.length > 0;
   document.querySelector("#app-clock").hidden = !heroRoutes.includes(route);
   const screens = {
+    basket: ["#basket-title", "Одна корзина на два ужина — Level Up"],
     "": ["#welcome-title", "Level Up"],
     start: ["#picker-title", "Выбор персонажа — Level Up"],
-    character: ["#character-title", "Сегодня — Level Up"],
+    stove: ["#stove-title", "Плита по очереди — Level Up"],
+    character: ["#character-title", "Моя комната — Level Up"],
     dinner: ["#dinner-title", `${meal.action} — Level Up`],
     "dinner-result": ["#dinner-result-title", "Результат подбора — Level Up"],
     recipe: ["#recipe-title", "Рецепт — Level Up"],
     cook: ["#cooking-step-title", "Приготовление — Level Up"],
     "dinner-ready": ["#dinner-ready-title", "Ужин готов — Level Up"],
-    saved: ["#saved-title", "Проверенные — Level Up"],
+    saved: skillsView ? ["#teach-book-title", "Моя кулинарная книга — Level Up"] : ["#saved-title", "Проверенные — Level Up"],
     workouts: [workout ? "#workout-result-title" : "#workouts-title", "Тренировки — Level Up"],
-    progress: ["#progress-title", "Мой прогресс — Level Up"],
+    progress: weekView ? ["#weekly-title", "Моя неделя — Level Up"] : ["#progress-title", "Мой прогресс — Level Up"],
     workout: [session && activeWorkout?.id === session.id ? "#workout-exercise-title" : "#workout-session-title", "Тренировка — Level Up"],
   };
   const [heading, title] = screens[route];
   document.title = title;
 
   setDinnerAttempt(route === "recipe" || route === "cook" ? attempt : null, progress);
+  if (route === "basket") renderBasket();
   if (route !== "workout") activeWorkout = null;
   if (route === "character") {
     renderHero("chosen", selected);
+    renderDailyToday(progress);
+    renderDoorNote(progress);
+    renderDinnerInvites(progress);
   } else if (route === "progress") {
     renderProgress(progress, selected);
+    renderDailyCalendar(progress);
   } else if (route === "start") {
     form.elements.portrait.value = selected.portrait;
-    form.elements.heroName.value = selected.name;
-    updateSubmit();
+    showProfileFields(selected.portrait);
+    const back = document.querySelector("#picker-back");
+    back.href = selected.portrait ? "#character" : "#";
+    back.textContent = selected.portrait ? "← В комнату" : "← К приветствию";
+    document.querySelector("#picker-heading").textContent = selected.portrait ? "Персонаж и питомец" : "Выбери персонажа";
+    document.querySelector("#picker-submit-label").textContent = selected.portrait ? "Сохранить" : "Выбрать";
+  } else if (route === "stove") {
+    renderStovePlanner();
   } else if (route === "dinner") {
-    document.querySelector("#meal-title-text").textContent = meal.action;
+    document.querySelector("#meal-title-text").textContent = easyEvening ? "Лёгкий вечер" : meal.action;
+    document.querySelector("#easy-form-help").hidden = !easyEvening;
+    const modeLink = document.querySelector("#easy-mode-link");
+    modeLink.textContent = easyEvening ? "Обычный подбор ужина" : "Сил мало";
+    modeLink.href = easyEvening ? "#dinner/evening" : "#dinner/easy";
   } else if (route === "dinner-result") {
     renderDinnerResult(pages, page);
   } else if (route === "recipe") {
@@ -179,20 +275,35 @@ function showScreen(moveFocus = false) {
     renderWorkoutSession(session, progress);
   }
 
-  if (moveFocus) {
+  if (moveFocus || weekView || skillsView) {
     const target = document.querySelector(heading);
     target.focus({ preventScroll: true });
-    if (target === exerciseTitle) target.scrollIntoView({ block: "center" });
+    if (weekView || skillsView) target.scrollIntoView({ block: "start" });
+    else if (target === exerciseTitle) target.scrollIntoView({ block: "center" });
     else window.scrollTo(0, 0);
   }
 }
 
-form.addEventListener("change", updateSubmit);
+form.addEventListener("change", event => {
+  if (event.target.name === "portrait") showProfileFields(event.target.value, !editingPortrait);
+});
+for (const input of measureInputs) input.addEventListener("input", () => validateMeasure(input));
 form.addEventListener("submit", event => {
   event.preventDefault();
   const id = form.elements.portrait.value;
-  if (!Object.hasOwn(portraits, id)) return;
-  selected = { portrait: id, name: form.elements.heroName.value.trim() };
+  measureInputs.forEach(validateMeasure);
+  if (!Object.hasOwn(portraits, id) || !form.reportValidity()) return;
+  const stored = loadCharacter();
+  const previous = stored.portrait ? stored : selected;
+  const others = { ...previous.others };
+  if (previous.portrait && previous.portrait !== id) others[previous.portrait] = characterFields(previous);
+  delete others[id];
+  selected = {
+    portrait: id, ...characterFields({
+      name: form.elements.heroName.value, petName: form.elements.petName.value,
+      heightCm: measureValue(form.elements.heroHeight), weightKg: measureValue(form.elements.heroWeight),
+    }), others,
+  };
   try {
     localStorage.setItem(storageKey, JSON.stringify(selected));
   } catch {
@@ -202,4 +313,6 @@ form.addEventListener("submit", event => {
 });
 
 window.addEventListener("hashchange", () => showScreen(true));
+if (!location.hash && selected.portrait) history.replaceState(null, "", "#character");
+refreshDinnerMatches();
 showScreen();

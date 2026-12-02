@@ -94,10 +94,10 @@ async function checkMainFlow(browser) {
   await otherTab.close();
   await page.reload();
   assert.match(await page.locator('#cooking-step-title').innerText(), /Шаг 2 из/);
-  const frame = page.locator('.cooking-frames');
-  assert.equal(await frame.evaluate(node => getComputedStyle(node).animationPlayState), 'running');
+  const frame = page.locator('#cooking-animation');
+  await page.waitForFunction(() => document.getElementById('cooking-animation').currentTime > 0);
   await page.locator('#cooking-motion').click();
-  assert.equal(await frame.evaluate(node => getComputedStyle(node).animationPlayState), 'paused');
+  assert.ok(await frame.evaluate(node => node.paused));
   for (const step of [3, 4]) {
     await page.locator('#cooking-next').click();
     await page.getByRole('heading', { name: new RegExp(`^Шаг ${step} из`) }).waitFor();

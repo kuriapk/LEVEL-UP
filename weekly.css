@@ -1,0 +1,26 @@
+.weekly-card { margin-top: 20px; gap: 16px; }
+.weekly-heading { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; }
+.weekly-heading h2, .weekly-heading p, .weekly-card dl, .weekly-card ol { margin: 0; }
+.weekly-heading p, .weekly-totals dt { color: var(--muted); font-size: 13px; }
+#weekly-title { scroll-margin-block-start: 16px; }
+.weekly-totals { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.weekly-totals div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 3px; }
+.weekly-totals dd { margin: 0; color: var(--accent); font-size: 26px; font-weight: 750; line-height: 1.1; }
+.weekly-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; padding: 0; list-style: none; }
+.weekly-days li {
+  text-align: center; padding: 5px 0; border: 1px solid var(--line); border-radius: 6px;
+  font-size: 12px; color: var(--muted);
+}
+.weekly-days .weekly-active { background: var(--accent); color: var(--deep); font-weight: 750; }
+.weekly-days li[aria-current="date"] { border-color: #ffce90; text-decoration: underline; text-underline-offset: 3px; }
+.weekly-goal {
+  display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 6px 12px;
+  padding-top: 12px; border-top: 1px solid var(--line);
+}
+.weekly-goal label { font-size: 15px; font-weight: 700; }
+.weekly-goal select {
+  min-height: 42px; padding: 6px; border-radius: 7px; border: 1px solid var(--line);
+  background: var(--field); color: var(--ink); font: inherit;
+}
+.weekly-goal p { grid-column: 1 / -1; margin: 0; font-size: 14px; color: var(--accent); }
+.weekly-goal p:empty { display: none; }

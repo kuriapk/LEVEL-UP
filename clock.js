@@ -3,10 +3,10 @@
 const timeLabel = document.querySelector("#clock-time");
 
 const meals = {
-  breakfast: { action: "Подобрать завтрак", reply: "Доброе утро! Давай подберём завтрак", categories: ["breakfast", "snack"] },
-  lunch: { action: "Подобрать обед", reply: "Время обеда. Давай подберём что-нибудь вкусное", categories: ["main", "side", "salad"] },
-  dinner: { action: "Подобрать ужин", reply: "После пар? Давай подберём ужин", categories: ["main", "salad", "side"] },
-  snack: { action: "Подобрать перекус", reply: "Хочется перекусить? Давай подберём что-нибудь простое", categories: ["snack", "dessert", "salad"] },
+  breakfast: { action: "Подобрать завтрак", categories: ["breakfast", "snack"] },
+  lunch: { action: "Подобрать обед", categories: ["main", "side", "salad"] },
+  dinner: { action: "Подобрать ужин", categories: ["main", "salad", "side"] },
+  snack: { action: "Подобрать перекус", categories: ["snack", "dessert", "salad"] },
 };
 
 function mealKeyAt(now = new Date()) {
@@ -19,6 +19,7 @@ function mealKeyAt(now = new Date()) {
 
 let clockTimer;
 let displayedMeal;
+let displayedDay;
 
 function updateClock() {
   clearTimeout(clockTimer);
@@ -32,7 +33,6 @@ function updateClock() {
   const key = mealKeyAt(now);
   const meal = meals[key];
   if (key !== displayedMeal) {
-    document.querySelector("#meal-reply").textContent = meal.reply;
     const mealLabel = document.querySelector("#meal-link-text");
     mealLabel.textContent = meal.action;
     mealLabel.closest("a").href = key === "dinner" ? "#dinner/evening" : "#dinner";
@@ -42,6 +42,14 @@ function updateClock() {
       document.title = `${meal.action} — Level Up`;
     }
     displayedMeal = key;
+  }
+  const day = now.toDateString();
+  if (day !== displayedDay) {
+    displayedDay = day;
+    const roomDate = document.querySelector("#room-date");
+    roomDate.dateTime = [now.getFullYear(), String(now.getMonth() + 1).padStart(2, "0"), String(now.getDate()).padStart(2, "0")].join("-");
+    roomDate.textContent = now.toLocaleDateString("ru-RU", { weekday: "long", day: "numeric", month: "long" });
+    window.dispatchEvent(new Event("levelup:daychange"));
   }
   clockTimer = setTimeout(updateClock, 60020 - now.getTime() % 60000);
 }

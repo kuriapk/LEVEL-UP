@@ -1,0 +1,19 @@
+#basket > p { max-width: 62ch; }
+#basket .dinner-card { margin-block: 14px; }
+#basket .dinner-card > :is(h2,h3,p) { margin: 0; }
+#basket fieldset { margin: 0; border: 0; padding: 0; }
+#basket legend { font-weight: 700; margin-bottom: 6px; }
+#basket details > summary { cursor: pointer; }
+.basket-picks { display: flex; flex-wrap: wrap; gap: 5px 13px; }
+.basket-picks label { padding: 4px 0; }
+.basket-picks input { accent-color: var(--accent); }
+#basket-pair { width: 100%; max-width: 100%; min-width: 0; }
+#basket-evenings { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%, 220px),1fr)); gap: 8px; }
+#basket-evenings button { margin: 0; white-space: normal; text-align: left; }
+#basket-items { list-style: none; padding: 0; margin: 0; }
+#basket-items li { display: grid; gap: 4px; padding: 12px 0; border-top: 1px solid var(--line); }
+#basket-items a { color: var(--accent); width: fit-content; }
+#basket-items small, #basket-source { color: var(--muted); }
+#basket .primary { justify-self: start; }
+#basket #basket-followup { margin-block: 14px; }
+#basket-followup small { font-weight: 400; color: var(--muted); }

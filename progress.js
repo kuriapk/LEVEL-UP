@@ -2,6 +2,7 @@
 
 function renderProgress(progress, hero) {
   renderHero("progress", hero);
+  renderWeeklyReport(progress);
   document.querySelector("#progress-xp").textContent = `${progress.xp} XP`;
   document.querySelector("#progress-cooked").textContent = progress.history.filter(entry => entry.recipeId).length;
   document.querySelector("#progress-trained").textContent = progress.history.filter(entry => entry.workoutId).length;
@@ -42,8 +43,9 @@ function renderProgress(progress, hero) {
 
 const transferField = document.querySelector("#progress-transfer");
 const transferMessage = document.querySelector("#progress-message");
+const transferMeasurements = document.querySelector("#progress-transfer-measurements");
 const transferKeys = [
-  "level-up-next.portrait.v1", dinnerProgressKey, dinnerStorageKey, workoutSettingsKey,
+  "level-up-next.portrait.v1", dinnerProgressKey, dinnerStorageKey, workoutSettingsKey, moscowPricesKey, basketStorageKey,
 ];
 
 function validateTransfer(records) {
@@ -56,13 +58,23 @@ function validateTransfer(records) {
     if (key === transferKeys[0] && Object.hasOwn(portraits, raw)) continue;
     const value = JSON.parse(raw);
     if (!object(value)) return false;
-    if (key === transferKeys[0] && (!Object.hasOwn(portraits, value.portrait) || typeof value.name !== "string")) return false;
+    if (key === transferKeys[0] && !validCharacterRecord(value)) return false;
+    if (key === moscowPricesKey && !validPriceQuotes(value)) return false;
+    if (key === basketStorageKey && !validBasketState(value)) return false;
     if (key !== dinnerProgressKey) continue;
     if (!Number.isSafeInteger(value.xp) || value.xp < 0 || !Array.isArray(value.history) ||
         !object(value.pending) || !object(value.savedRecipes)) return false;
+    if (value.daily !== undefined && !validDailyAssignment(value.daily)) return false;
+    if (value.weeklyGoal !== undefined && !validWeeklyGoal(value.weeklyGoal)) return false;
+    if ([...value.history, ...Object.values(value.pending)].some(entry =>
+      object(entry) && entry.lessonHints !== undefined && !isCompletedLesson(entry))) return false;
+    if (value.doorNote !== undefined && !validDoorNote(value.doorNote)) return false;
+    if (value.invites !== undefined && (!Array.isArray(value.invites) || !value.invites.every(validDinnerInvite))) return false;
     if (value.history.some(entry => !object(entry) || typeof entry.id !== "string" ||
         typeof entry.completedAt !== "string" || !Number.isSafeInteger(entry.xp) ||
-        (entry.recipeId && !validTools(entry.tools)))) return false;
+        (entry.recipeId && !validTools(entry.tools)) ||
+        (entry.basketExtraPurchase !== undefined && (!entry.recipeId || !entry.id.startsWith("basket-") || typeof entry.basketExtraPurchase !== "boolean")) ||
+        (entry.timing !== undefined && (!entry.recipeId || !["on-time", "over"].includes(entry.timing))))) return false;
     if ([...Object.values(value.pending), ...Object.values(value.savedRecipes)].some(
       entry => !object(entry) || !validTools(entry.tools) ||
         (entry.savedAt !== undefined && typeof entry.savedAt !== "string"))) return false;
@@ -72,21 +84,41 @@ function validateTransfer(records) {
   return true;
 }
 
-document.querySelector("#progress-export").addEventListener("click", () => {
+function characterTransferRecord(raw) {
+  if (Object.hasOwn(portraits, raw)) return raw;
+  const record = JSON.parse(raw);
+  if (!validCharacterRecord(record)) throw new Error("Invalid character save");
+  const fields = profile => transferMeasurements.checked ? characterFields(profile) :
+    {name: profile.name, petName: profile.petName || ""};
+  const others = Object.fromEntries(Object.entries(record.others || {})
+    .map(([portrait, profile]) => [portrait, fields(profile)]));
+  return JSON.stringify({portrait: record.portrait, ...fields(record), others});
+}
+
+let lastExportedCode = "";
+function exportProgress(selectCode) {
   try {
     const data = Object.fromEntries(transferKeys.flatMap(key => {
       const value = localStorage.getItem(key);
       return value === null ? [] : [[key, value]];
     }));
-    data[transferKeys[0]] ??= JSON.stringify(selected);
+    data[transferKeys[0]] = characterTransferRecord(data[transferKeys[0]] ?? JSON.stringify(selected));
     data[dinnerProgressKey] ??= JSON.stringify(dinnerProgress());
-    transferField.value = JSON.stringify({ format: "level-up-save-v1", data });
-    transferField.focus();
-    transferField.select();
+    lastExportedCode = JSON.stringify({ format: "level-up-save-v1", data });
+    transferField.value = lastExportedCode;
+    if (selectCode) {
+      transferField.focus();
+      transferField.select();
+    }
     transferMessage.textContent = "Скопируй выделенный код и перенеси его на другой компьютер.";
   } catch {
-    transferMessage.textContent = "Хранилище браузера недоступно.";
+    transferField.value = lastExportedCode = "";
+    transferMessage.textContent = "Не удалось создать код сохранения.";
   }
+}
+document.querySelector("#progress-export").addEventListener("click", () => exportProgress(true));
+transferMeasurements.addEventListener("change", () => {
+  if (lastExportedCode && transferField.value === lastExportedCode) exportProgress(false);
 });
 
 document.querySelector("#progress-import").addEventListener("click", () => {

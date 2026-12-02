@@ -234,3 +234,7 @@ const dishPhotos = {
     "source": "https://www.russianfood.com/recipes/recipe.php?rid=170429"
   }
 };
+
+for (const { id } of longDinnerRecipes) {
+  dishPhotos[id] = { path: `assets/dishes-long/${id}.webp`, generated: true };
+}

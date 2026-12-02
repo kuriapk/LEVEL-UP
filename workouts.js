@@ -6,18 +6,20 @@ const workoutResult = document.querySelector("#workout-result");
 const workoutResultTitle = document.querySelector("#workout-result-title");
 const workoutOpen = document.querySelector("#workout-open");
 const workoutRepeat = document.querySelector("#workout-repeat");
-const defaultWorkoutSettings = { minutes: 20, place: "home", gearByPlace: { home: "none", outdoor: "none" } };
+const defaultWorkoutSettings = { minutes: 20, place: "home", gearByPlace: { home: [], outdoor: [] } };
+
+function normalizeWorkoutGear(value) {
+  const saved = Array.isArray(value) ? value : [value];
+  return Object.keys(workoutGear).filter(gear => gear !== "none" && saved.includes(gear));
+}
 
 function readWorkoutSettings() {
   try {
     const saved = JSON.parse(localStorage.getItem(workoutSettingsKey));
     if (!saved || !Number.isInteger(saved.minutes) || saved.minutes < 1 || saved.minutes > 1440) return null;
     const place = Object.hasOwn(workoutPlaces, saved.place) ? saved.place : defaultWorkoutSettings.place;
-    const gearByPlace = { ...defaultWorkoutSettings.gearByPlace };
-    for (const location of Object.keys(workoutPlaces)) {
-      const gear = saved.gearByPlace?.[location];
-      if (Object.hasOwn(workoutGear, gear)) gearByPlace[location] = gear;
-    }
+    const gearByPlace = Object.fromEntries(Object.keys(workoutPlaces).map(location =>
+      [location, normalizeWorkoutGear(saved.gearByPlace?.[location])]));
     return { minutes: saved.minutes, place, gearByPlace };
   } catch {
     return null;
@@ -28,22 +30,36 @@ let submittedWorkout = readWorkoutSettings();
 const initialWorkout = submittedWorkout || defaultWorkoutSettings;
 const gearByPlace = { ...initialWorkout.gearByPlace };
 
-for (const [container, name, options] of [
-  ["#workout-places", "place", workoutPlaces],
-  ["#workout-gear", "gear", workoutGear],
+for (const [container, name, options, type] of [
+  ["#workout-places", "place", workoutPlaces, "radio"],
+  ["#workout-gear", "gear", workoutGear, "checkbox"],
 ]) {
   workoutForm.querySelector(container).innerHTML = Object.entries(options).map(([value, label]) =>
-    `<label><input type="radio" name="${name}" value="${value}" required> ${label}</label>`,
+    `<label><input type="${type}" name="${name}" value="${value}"${name === "place" ? " required" : ""}> ${label}</label>`,
   ).join("");
 }
+const workoutGearInputs = [...workoutForm.querySelectorAll('input[name="gear"]')];
+
+function selectedWorkoutGear() {
+  return workoutGearInputs.filter(input => input.checked && input.value !== "none").map(input => input.value);
+}
+
+function showWorkoutGear(gear) {
+  for (const input of workoutGearInputs) {
+    input.checked = input.value === "none" ? gear.length === 0 : gear.includes(input.value);
+  }
+}
+
 workoutForm.elements.minutes.value = initialWorkout.minutes;
 workoutForm.elements.place.value = initialWorkout.place;
-workoutForm.elements.gear.value = gearByPlace[initialWorkout.place];
+showWorkoutGear(gearByPlace[initialWorkout.place]);
 
 workoutForm.addEventListener("change", ({ target }) => {
   const place = workoutForm.elements.place.value;
-  if (target.name === "place") workoutForm.elements.gear.value = gearByPlace[place];
-  if (target.name === "gear") gearByPlace[place] = target.value;
+  if (target.name === "gear") {
+    gearByPlace[place] = target.value === "none" ? [] : selectedWorkoutGear();
+  }
+  if (target.name === "place" || target.name === "gear") showWorkoutGear(gearByPlace[place]);
 });
 
 workoutForm.addEventListener("submit", event => {
@@ -52,7 +68,7 @@ workoutForm.addEventListener("submit", event => {
   submittedWorkout = {
     minutes: workoutForm.elements.minutes.valueAsNumber,
     place,
-    gearByPlace: { ...gearByPlace, [place]: workoutForm.elements.gear.value },
+    gearByPlace: { ...gearByPlace, [place]: selectedWorkoutGear() },
   };
   try {
     localStorage.setItem(workoutSettingsKey, JSON.stringify(submittedWorkout));
@@ -65,8 +81,8 @@ workoutForm.addEventListener("submit", event => {
 function matchWorkouts(settings) {
   const gear = settings.gearByPlace[settings.place];
   return workoutPlans
-    .filter(plan => plan.minutes <= settings.minutes && (plan.gear === gear || plan.gear === "none"))
-    .sort((a, b) => Number(b.gear === gear) - Number(a.gear === gear) || a.minutes - b.minutes);
+    .filter(plan => plan.minutes <= settings.minutes && (plan.gear === "none" || gear.includes(plan.gear)))
+    .sort((a, b) => Number(a.gear === "none") - Number(b.gear === "none") || a.minutes - b.minutes);
 }
 
 function getWorkoutResult(detail) {
@@ -84,8 +100,7 @@ function getWorkoutResult(detail) {
 function workoutSuggestion(settings) {
   const eligible = matchWorkouts({ ...settings, minutes: Infinity });
   const first = eligible.find(plan => plan.gear === "none");
-  const selectedGear = settings.gearByPlace[settings.place];
-  const equipped = selectedGear === "none" ? null : eligible.find(plan => plan.gear === selectedGear);
+  const equipped = eligible.find(plan => plan.gear !== "none");
   const suggestion = `Выбери ${first.minutes} мин, чтобы подошла тренировка «${first.title}» без инвентаря.`;
   return equipped ? `${suggestion} Для варианта «${equipped.title}» понадобится ${equipped.minutes} мин.` : suggestion;
 }

@@ -1,11 +1,5 @@
 "use strict";
 
-const cookingFrames = {
-  prep: [1, 0], cut: [1, 1], mix: [1, 2],
-  assemble: [2, 0], fry: [2, 1], simmer: [2, 2],
-  pour: [3, 0], microwave: [3, 1], bake: [3, 2],
-  multicook: [4, 0], toast: [4, 1], serve: [4, 2],
-};
 const cookingHeat = {
   stove: "simmer",
   kettle: "pour",
@@ -36,13 +30,38 @@ function describeCookingStep([action, minutes, instruction], tools) {
 const cookingMotion = document.querySelector("#cooking-motion");
 const motionPreference = window.matchMedia("(prefers-reduced-motion: reduce)");
 const cookingArt = document.querySelector("#cooking-animation");
+const cookingMediaError = document.querySelector("#cooking-media-error");
 let motionPaused = motionPreference.matches;
 
-function updateCookingMotion() {
-  cookingArt.style.animationPlayState = motionPaused ? "paused" : "running";
-  cookingMotion.textContent = motionPaused ? "Включить анимацию" : "Пауза анимации";
+function recipeStepVideo(recipe, index, tools) {
+  const action = recipe.steps[index][0];
+  const toolSpecific = recipe.toolOptions.length > 1 && (action === "boil" || action === "toast");
+  const suffix = toolSpecific ? "-" + (tools[0] ?? recipe.toolOptions[0][0]) : "";
+  const number = String(index + 1).padStart(2, "0");
+  return `assets/recipe-motion/${recipe.id}/${number}${suffix}.mp4`;
 }
 
+function updateCookingMotion() {
+  cookingMotion.textContent = motionPaused ? "Включить анимацию" : "Пауза анимации";
+  if (motionPaused || document.hidden || !location.hash.startsWith("#cook/")) {
+    cookingArt.pause();
+    return;
+  }
+  const source = cookingArt.src;
+  cookingArt.play().catch(error => {
+    if (error.name === "NotAllowedError" && cookingArt.src === source && cookingArt.paused) {
+      motionPaused = true;
+      cookingMotion.textContent = "Включить анимацию";
+    }
+  });
+}
+
+cookingArt.addEventListener("error", () => {
+  if (!cookingArt.error) return;
+  cookingMediaError.hidden = false;
+  cookingMotion.hidden = true;
+});
+document.addEventListener("visibilitychange", updateCookingMotion);
 cookingMotion.addEventListener("click", () => {
   motionPaused = !motionPaused;
   updateCookingMotion();
@@ -60,6 +79,7 @@ function renderCookingStep({ recipe, tools }, index, attemptId = recipe.id) {
   document.querySelector("#recipe-title").textContent = recipe.title;
   document.querySelector("#cooking-step-title").textContent = `Шаг ${index + 1} из ${recipe.steps.length} · ≈ ${minutes} мин`;
   document.querySelector("#cooking-step-instruction").textContent = instruction;
+  renderCookingContextTip(recipe, tools, animation, index);
 
   const temperature = document.querySelector("#cooking-temperature");
   // Append the readiness check to the last heat step even if a serving step follows it.
@@ -68,13 +88,13 @@ function renderCookingStep({ recipe, tools }, index, attemptId = recipe.id) {
   temperature.textContent = recipe.temperature || "";
   temperature.hidden = !recipe.temperature || index !== lastHeat;
 
-  const [sheet, row] = cookingFrames[animation];
-  const frame = document.createElement("div");
-  frame.className = "cooking-frames";
-  frame.style.setProperty("--sheet", `url("assets/cooking-${sheet}.webp")`);
-  frame.style.setProperty("--row", `${row * 50}%`);
-  frame.style.setProperty("--cycles", minutes * 30);
-  cookingArt.replaceChildren(frame);
+  const source = recipeStepVideo(recipe, index, tools);
+  if (cookingArt.getAttribute("src") !== source || cookingArt.error) {
+    cookingMediaError.hidden = true;
+    cookingMotion.hidden = false;
+    cookingArt.src = source;
+  }
+  cookingArt.setAttribute("aria-label", `${recipe.title}. Анимация шага ${index + 1}.`);
   updateCookingMotion();
 
   fillList(document.querySelector("#cooking-ingredients"), recipe.ingredients.map(({ name, quantity }) => `${name} — ${quantity}`));

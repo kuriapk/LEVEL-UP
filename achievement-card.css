@@ -1,0 +1,69 @@
+#achievement-card-open {
+  justify-self: start;
+  margin: 0;
+  cursor: pointer;
+}
+
+.achievement-card-dialog {
+  width: min(760px, calc(100% - 28px));
+  max-height: calc(100dvh - 28px);
+  padding: clamp(16px, 4vw, 29px);
+  color: var(--ink);
+  background: #203629;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+}
+
+.achievement-card-dialog::backdrop { background: #0d1b13da; }
+.achievement-card-dialog h2 { margin: 0 0 15px; }
+.achievement-card-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(160px, 1fr);
+  align-items: start;
+  gap: 18px;
+}
+
+.achievement-card-layout canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+  background: var(--deep);
+}
+
+.achievement-card-options {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 5px;
+  min-width: 0;
+  margin: 0;
+  padding: 8px 11px 11px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.achievement-card-options legend { padding-inline: 5px; font-size: 15px; }
+.achievement-card-options label {
+  display: flex;
+  gap: 7px;
+  align-items: start;
+  padding-block: 4px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.achievement-card-options input { flex-shrink: 0; accent-color: var(--accent); }
+.achievement-card-actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 16px; }
+.achievement-card-actions .back { margin: 0; }
+.achievement-card-actions button { min-height: 44px; cursor: pointer; }
+.achievement-card-actions button:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.achievement-card-actions button:disabled { background: var(--button-disabled); cursor: default; }
+.achievement-card-dialog .achievement-card-error { margin: 9px 0 0; color: #ffd293; }
+.achievement-link-info, .achievement-link-status { margin: 9px 0 0; font-size: 13px; color: var(--muted); }
+.achievement-link-status:empty { display: none; }
+.achievement-link-manual { width: 100%; padding: 8px; margin-top: 6px; font: inherit; }
+
+@media (max-width: 520px) {
+  .achievement-card-layout { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .achievement-card-options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
